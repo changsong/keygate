@@ -15,17 +15,13 @@ const contact = (lang, plan) => url(lang, `/contact/?plan=${plan}`);
 const docs = (lang, path = '/docs/') => url(lang, path);
 
 function dashboardMock(lang) {
-  return `<div class="mock">
-    <div class="mock-head">
-      <span>UnionUser · Dashboard</span>
-      <span class="status-pill"><span class="dot"></span>${h(lang, '实时', 'Live')}</span>
-    </div>
+  return `<figure class="product-shot">
     <img src="/assets/dashboard.png" alt="${h(
       lang,
       'UnionUser 授权后台仪表盘截图',
       'UnionUser licensing dashboard screenshot',
     )}" loading="lazy" />
-  </div>`;
+  </figure>`;
 }
 
 function featureCards(lang) {
@@ -149,32 +145,37 @@ function stackSection(lang) {
   const langs = ['Java', 'JavaScript', 'Python', 'Rust', 'PHP'];
   return `<div class="section section-soft">
     <div class="container">
-      <div class="split">
-        <div class="split-copy">
-          <div class="eyebrow">${h(lang, '接入示例', 'Integration guides')}</div>
-          <h2>${h(lang, '五种语言，今天就能跑通', 'Five languages, working today')}</h2>
-          <p>${h(
-            lang,
-            '每个示例都覆盖「激活 → 本地保存 → 启动校验 → 停用」完整闭环。客户端只保存授权码与公开公钥，绝不下发 API Key。',
-            'Every guide covers activate → store → verify on startup → deactivate. The client stores a license key and a public key, never an API secret.',
-          )}</p>
-          <div class="stack-tags" style="margin-top:22px">
-            ${langs.map((name) => `<span class="tag"><strong>${name}</strong></span>`).join('')}
+      <div class="feature-wide">
+        <div class="feature-wide-head">
+          <div class="feature-wide-copy">
+            <div class="eyebrow">${h(lang, '接入示例', 'Integration guides')}</div>
+            <h2>${h(lang, '五种语言，今天就能跑通', 'Five languages, working today')}</h2>
+            <p>${h(
+              lang,
+              '每个示例都覆盖「激活 → 本地保存 → 启动校验 → 停用」完整闭环。客户端只保存授权码与公开公钥，绝不下发 API Key。',
+              'Every guide covers activate → store → verify on startup → deactivate. The client stores a license key and a public key, never an API secret.',
+            )}</p>
           </div>
-          <div class="hero-actions" style="margin-bottom:0">
-            ${button(docs(lang, '/docs/quickstart/'), h(lang, '5 分钟快速开始', '5-minute quickstart'), 'primary')}
-            ${button(url(lang, '/docs/'), h(lang, '浏览全部文档', 'Browse all docs'), 'ghost')}
+          <div class="feature-wide-side">
+            <div class="stack-tags">
+              ${langs.map((name) => `<span class="tag"><strong>${name}</strong></span>`).join('')}
+            </div>
+            <div class="hero-actions">
+              ${button(docs(lang, '/docs/quickstart/'), h(lang, '5 分钟快速开始', '5-minute quickstart'), 'primary')}
+              ${button(url(lang, '/docs/'), h(lang, '浏览全部文档', 'Browse all docs'), 'ghost')}
+            </div>
           </div>
         </div>
-        <div class="mock dark">
+        <div class="mock dark code-showcase">
           <div class="mock-head"><span>verify.js</span><span>Ed25519</span></div>
           <pre class="code-body"><span class="tok-key">import</span> { verify } <span class="tok-key">from</span> <span class="tok-str">'node:crypto'</span>;
 
+<span class="tok-com">// pinned public key, no API secret</span>
 <span class="tok-key">const</span> [body, sig] = token.split(<span class="tok-str">'.'</span>);
 <span class="tok-key">const</span> ok = <span class="tok-fn">verify</span>(
   <span class="tok-key">null</span>,
   Buffer.from(body, <span class="tok-str">'ascii'</span>),
-  publicKey,              <span class="tok-com">// pinned SPKI</span>
+  publicKey,
   Buffer.from(sig, <span class="tok-str">'base64url'</span>)
 );
 <span class="tok-key">if</span> (!ok) <span class="tok-key">throw new</span> Error(<span class="tok-str">'bad signature'</span>);</pre>
@@ -408,24 +409,28 @@ export function renderHome(lang) {
 
   <section class="section section-soft">
     <div class="container">
-      <div class="split">
-        <div class="split-copy">
-          <div class="eyebrow">${h(lang, '一个后台', 'One dashboard')}</div>
-          <h2>${h(lang, '授权、设备、支付与更新，在同一张表里', 'Licenses, devices, payments and releases in one place')}</h2>
-          <p>${h(
-            lang,
-            '从第一份试用授权到第 10,000 台激活设备，后台都能回答：谁在用、什么时候到期、哪台设备、付了多少钱、该收到哪个版本。',
-            'From the first trial key to the 10,000th activated device, the dashboard answers: who, until when, on which device, paid how much, and which release they should get.',
-          )}</p>
-          ${checklist([
-            h(lang, '按产品、套餐、状态过滤授权，批量发码与吊销', 'Filter licenses by product, plan and status; issue and revoke in bulk'),
-            h(lang, '设备激活记录与释放，原子名额不超卖', 'Device activation records and releases with atomic slot accounting'),
-            h(lang, 'Stripe 支付、退款、账单门户与到期提醒', 'Stripe payments, refunds, billing portal and expiry reminders'),
-            h(lang, 'Sparkle / Velopack / Tauri 发布源与签名', 'Sparkle / Velopack / Tauri release feeds with per-release signatures'),
-          ])}
-          <div class="hero-actions" style="margin-bottom:0">
-            ${button(url(lang, '/features/'), h(lang, '查看全部能力', 'See all capabilities'), 'primary')}
-            ${button(contact(lang, 'demo'), h(lang, '预约演示', 'Book a demo'), 'ghost')}
+      <div class="feature-wide">
+        <div class="feature-wide-head">
+          <div class="feature-wide-copy">
+            <div class="eyebrow">${h(lang, '一个后台', 'One dashboard')}</div>
+            <h2>${h(lang, '授权、设备、支付与更新，在同一张表里', 'Licenses, devices, payments and releases in one place')}</h2>
+            <p>${h(
+              lang,
+              '从第一份试用授权到第 10,000 台激活设备，后台都能回答：谁在用、什么时候到期、哪台设备、付了多少钱、该收到哪个版本。',
+              'From the first trial key to the 10,000th activated device, the dashboard answers: who, until when, on which device, paid how much, and which release they should get.',
+            )}</p>
+          </div>
+          <div class="feature-wide-side">
+            ${checklist([
+              h(lang, '按产品、套餐、状态过滤授权，批量发码与吊销', 'Filter licenses by product, plan and status; issue and revoke in bulk'),
+              h(lang, '设备激活记录与释放，原子名额不超卖', 'Device activation records and releases with atomic slot accounting'),
+              h(lang, 'Stripe 支付、退款、账单门户与到期提醒', 'Stripe payments, refunds, billing portal and expiry reminders'),
+              h(lang, 'Sparkle / Velopack / Tauri 发布源与签名', 'Sparkle / Velopack / Tauri release feeds with per-release signatures'),
+            ])}
+            <div class="hero-actions">
+              ${button(url(lang, '/features/'), h(lang, '查看全部能力', 'See all capabilities'), 'primary')}
+              ${button(contact(lang, 'demo'), h(lang, '预约演示', 'Book a demo'), 'ghost')}
+            </div>
           </div>
         </div>
         ${dashboardMock(lang)}
