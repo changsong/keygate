@@ -36,14 +36,25 @@ export function ServiceUnavailableScreen({ onRetry }: { onRetry: () => Promise<v
         </Button>
       </div>
       {/* Attribution required by AGPL v3 Section 7(b) — see NOTICE */}
-      <a
-        href={attribution_url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mt-8 text-[10px] text-muted-foreground/40 hover:text-muted-foreground transition-colors"
-      >
-        {attribution_text}
-      </a>
+      <div className="mt-8 flex items-center gap-1.5">
+        <a
+          href="https://unionuser.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-[10px] text-muted-foreground/40 hover:text-muted-foreground transition-colors"
+        >
+          UnionUser
+        </a>
+        <span className="text-[10px] text-muted-foreground/30">·</span>
+        <a
+          href={attribution_url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-[10px] text-muted-foreground/40 hover:text-muted-foreground transition-colors"
+        >
+          {attribution_text}
+        </a>
+      </div>
     </div>
   )
 }

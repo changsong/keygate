@@ -186,7 +186,16 @@ export function AdminLayout() {
         </DropdownMenu>
       </div>
       {/* Attribution required by AGPL v3 Section 7(b) — see NOTICE */}
-      <div className="px-4 py-2 border-t text-center">
+      <div className="flex items-center justify-center gap-1.5 border-t px-4 py-2">
+        <a
+          href="https://unionuser.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-[10px] text-muted-foreground/50 hover:text-muted-foreground transition-colors"
+        >
+          UnionUser
+        </a>
+        <span className="text-[10px] text-muted-foreground/30">·</span>
         <a
           href={attribution_url}
           target="_blank"
@@ -260,7 +269,16 @@ export function AdminLayout() {
           screen's permanent surface for it: outside <main>, so it
           does not scroll away, and shown only where the sidebar is
           not. */}
-        <div className="shrink-0 border-t bg-card px-4 py-1.5 text-center md:hidden">
+        <div className="flex shrink-0 items-center justify-center gap-1.5 border-t bg-card px-4 py-1.5 md:hidden">
+          <a
+            href="https://unionuser.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[10px] text-muted-foreground/60 hover:text-muted-foreground transition-colors"
+          >
+            UnionUser
+          </a>
+          <span className="text-[10px] text-muted-foreground/30">·</span>
           <a
             href={attribution_url}
             target="_blank"
@@ -359,15 +377,26 @@ export function PortalLayout() {
         </ErrorBoundary>
       </main>
       {/* Attribution required by AGPL v3 Section 7(b) — see NOTICE */}
-      <footer className="border-t py-3 text-center">
-        <a
-          href={attribution_url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-xs text-muted-foreground/50 hover:text-muted-foreground transition-colors"
-        >
-          {attribution_text}
-        </a>
+      <footer className="border-t py-3">
+        <div className="flex items-center justify-center gap-1.5">
+          <a
+            href="https://unionuser.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs text-muted-foreground/50 hover:text-muted-foreground transition-colors"
+          >
+            UnionUser
+          </a>
+          <span className="text-xs text-muted-foreground/30">·</span>
+          <a
+            href={attribution_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs text-muted-foreground/50 hover:text-muted-foreground transition-colors"
+          >
+            {attribution_text}
+          </a>
+        </div>
       </footer>
     </div>
   )
@@ -480,15 +509,26 @@ export function PlatformLayout() {
           <Outlet />
         </ErrorBoundary>
       </main>
-      <footer className="border-t py-3 text-center">
-        <a
-          href={attribution_url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-xs text-muted-foreground/50 transition-colors hover:text-muted-foreground"
-        >
-          {attribution_text}
-        </a>
+      <footer className="border-t py-3">
+        <div className="flex items-center justify-center gap-1.5">
+          <a
+            href="https://unionuser.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs text-muted-foreground/50 transition-colors hover:text-muted-foreground"
+          >
+            UnionUser
+          </a>
+          <span className="text-xs text-muted-foreground/30">·</span>
+          <a
+            href={attribution_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs text-muted-foreground/50 transition-colors hover:text-muted-foreground"
+          >
+            {attribution_text}
+          </a>
+        </div>
       </footer>
     </div>
   )

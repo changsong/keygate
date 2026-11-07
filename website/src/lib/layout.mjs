@@ -143,7 +143,7 @@ function renderFooter(lang) {
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© ${year} UnionUser · ${t(
+      <span>© ${year} <a href="https://unionuser.com" target="_blank" rel="noopener">UnionUser</a> · ${t(
         lang,
         '基于 Keygate 引擎构建',
         'Built on the Keygate engine',
