@@ -38,6 +38,7 @@ Thumbs.db
 web/node_modules/
 web/dist/
 web/.vite/
+website/node_modules/
 
 # Test artifacts
 tests/
@@ -52,3 +53,6 @@ seed
 # Marketing site build output and deploy tarballs
 website/site/
 website/.deploy-*.tar.gz
+
+# Blog submission state (server-side)
+website/content/blog/.submitted.json

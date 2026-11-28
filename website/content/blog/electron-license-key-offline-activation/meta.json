@@ -1,0 +1,74 @@
+{
+  "slug": "electron-license-key-offline-activation",
+  "date": "2026-11-28",
+  "topicId": "electron-license-key-offline-activation",
+  "tags": [
+    "electron",
+    "licensing",
+    "activation"
+  ],
+  "title": {
+    "zh": "Electron 桌面应用：授权码设计与离线激活完整指南",
+    "en": "Electron License Keys: Ed25519 Offline Activation and Device Binding"
+  },
+  "description": {
+    "zh": "本文面向 Electron 桌面开发者，系统讲解授权码的生成、设备绑定、签名 token 与启动验签的完整实现链路。包含可落地的代码结构、Ed25519 签名方案、离线激活的边界条件与防篡改策略，帮助你在没有服务端实时校验的场景下构建可靠的授权体系。",
+    "en": "Design a complete Electron licensing flow: Ed25519-signed license keys, device fingerprint binding, local signed tokens, startup verification, and offline activation edge cases."
+  },
+  "tldr": {
+    "zh": [
+      "授权码包含 payload 与 Ed25519 签名，客户端用内置公钥验签。",
+      "设备绑定采用硬件指纹哈希，首次激活时写入 token 文件。",
+      "离线激活需处理时钟回拨、token 过期与文件篡改等边界。"
+    ],
+    "en": [
+      "A license key is a payload plus an Ed25519 signature, verified client-side with an embedded public key.",
+      "Device binding hashes hardware identifiers and stores them in a local token on first activation.",
+      "Offline activation must handle clock rollback, token expiry, and tampered files."
+    ]
+  },
+  "faq": [
+    {
+      "q": {
+        "zh": "离线激活时，如何防止用户修改系统时间绕过授权过期？",
+        "en": "How do I prevent users from changing the system clock to bypass license expiry in an offline setup?"
+      },
+      "a": {
+        "zh": "在 token 中记录上次校验时间 lastCheck，启动时若发现系统时间早于 lastCheck，则判定为时钟回拨，要求联网校验或直接拒绝。同时可结合单调时钟或外部时间源增强可靠性。",
+        "en": "Record the last verification time as lastCheck in the token, and treat a system time earlier than lastCheck as clock rollback. In that case require an online check or refuse to start, and optionally combine it with a monotonic clock or external time source."
+      }
+    },
+    {
+      "q": {
+        "zh": "设备指纹变化导致授权失效，如何处理？",
+        "en": "What should I do when a hardware fingerprint change invalidates a license?"
+      },
+      "a": {
+        "zh": "建议采集多个硬件标识（如 MAC、CPU、磁盘序列号），计算哈希时允许部分字段变化。若变化超过阈值，则触发重新绑定流程，可设置每年 1-2 次自动重绑额度。",
+        "en": "Collect several hardware identifiers such as MAC, CPU, and disk serial, and compute the hash in a way that tolerates partial changes. If the change exceeds a threshold, trigger a rebinding flow, with a limited number of automatic rebinds per year."
+      }
+    },
+    {
+      "q": {
+        "zh": "Electron 应用如何安全地存储公钥和 token 文件？",
+        "en": "How should an Electron app store the public key and token file securely?"
+      },
+      "a": {
+        "zh": "公钥可硬编码在主进程源码中并配合代码混淆；token 文件存放在 userData 目录，使用签名防篡改。避免将敏感逻辑暴露给渲染进程，所有校验在主进程完成。",
+        "en": "Hardcode the public key in the main process source with code obfuscation, and store the token in the userData directory protected by its signature. Keep all verification in the main process and never expose it to the renderer."
+      }
+    }
+  ],
+  "inspiration": [
+    "Ask HN: What language/framework do you recommend for UI-heavy desktop apps?",
+    "Ask HN: Has anyone completed a license agreement with Google Widevine?",
+    "ASK HN: Any licensing options for Electron based desktop apps?",
+    "Ask HN: What licensing software are you choosing for your projects?",
+    "Ask HN: Choosing Between Electron and QT for a Cross Platform Desktop App",
+    "Show HN: Sorbay – Open-source alternative to Loom",
+    "RegentLock – Software licensing for desktop/offline apps",
+    "Show HN: Open-source, machine-bound licensing with a single POST request",
+    "Authgate – A modern licensing and auth system for desktop apps",
+    "Ask HN: What do you recommend to build desktop apps?"
+  ]
+}

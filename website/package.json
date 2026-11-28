@@ -7,6 +7,11 @@
   "scripts": {
     "build": "node build.mjs",
     "preview": "node scripts/preview.mjs",
-    "check": "node --check build.mjs && node --check src/config.mjs && node --check src/lib/layout.mjs && node --check src/lib/components.mjs && node --check src/lib/pages.mjs && node --check src/lib/docs.mjs"
+    "blog:generate": "node scripts/blog/generate.mjs",
+    "blog:submit": "node scripts/blog/submit.mjs",
+    "check": "node --check build.mjs && node --check src/config.mjs && node --check src/lib/layout.mjs && node --check src/lib/components.mjs && node --check src/lib/pages.mjs && node --check src/lib/docs.mjs && node --check src/lib/blog.mjs && node --check src/lib/markdown.mjs"
+  },
+  "dependencies": {
+    "markdown-it": "^14.1.0"
   }
 }

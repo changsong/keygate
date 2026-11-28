@@ -18,6 +18,7 @@ import {
   renderDesktopAppLicensing,
 } from './src/lib/pages.mjs';
 import { DOCS_RENDERERS } from './src/lib/docs.mjs';
+import { loadPosts, renderBlogIndex, renderPost, renderFeed } from './src/lib/blog.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..');
@@ -68,6 +69,14 @@ function copyAssets() {
   fs.copyFileSync(path.join(__dirname, 'src', 'site.css'), path.join(assetsOut, 'site.css'));
   fs.copyFileSync(path.join(__dirname, 'src', 'site.js'), path.join(assetsOut, 'site.js'));
   fs.copyFileSync(path.join(repoRoot, 'docs', 'openapi.yaml'), path.join(siteDir, 'openapi.yaml'));
+
+  const staticDir = path.join(__dirname, 'static');
+  if (fs.existsSync(staticDir)) {
+    for (const name of fs.readdirSync(staticDir)) {
+      const src = path.join(staticDir, name);
+      if (fs.statSync(src).isFile()) fs.copyFileSync(src, path.join(siteDir, name));
+    }
+  }
 }
 
 function copyPrototype() {
@@ -105,18 +114,19 @@ function renderDocsRoute(route, lang) {
 
 function sitemap(routes) {
   const items = routes
-    .map(({ route, priority = 0.6 }) => {
+    .map(({ route, priority = 0.6, lastmod }) => {
       const zh = `${SITE_URL}${url('zh', route)}`;
       const en = `${SITE_URL}${url('en', route)}`;
+      const mod = lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : '';
       return `  <url>
-    <loc>${zh}</loc>
+    <loc>${zh}</loc>${mod}
     <xhtml:link rel="alternate" hreflang="zh-CN" href="${zh}" />
     <xhtml:link rel="alternate" hreflang="en" href="${en}" />
     <xhtml:link rel="alternate" hreflang="x-default" href="${en}" />
     <priority>${priority.toFixed(1)}</priority>
   </url>
   <url>
-    <loc>${en}</loc>
+    <loc>${en}</loc>${mod}
     <xhtml:link rel="alternate" hreflang="zh-CN" href="${zh}" />
     <xhtml:link rel="alternate" hreflang="en" href="${en}" />
     <xhtml:link rel="alternate" hreflang="x-default" href="${en}" />
@@ -139,9 +149,14 @@ function main() {
   copyAssets();
   copyPrototype();
 
+  const posts = loadPosts();
   const routes = [...Object.keys(MARKETING_ROUTES), ...Object.keys(DOCS_RENDERERS)].map(
     (route) => ({ route }),
   );
+  routes.push({ route: '/blog/', priority: 0.7, lastmod: posts[0] && posts[0].date });
+  for (const post of posts) {
+    routes.push({ route: `/blog/${post.slug}/`, priority: 0.6, lastmod: post.date });
+  }
 
   for (const lang of ['zh', 'en']) {
     for (const route of Object.keys(MARKETING_ROUTES)) {
@@ -150,6 +165,41 @@ function main() {
     for (const route of Object.keys(DOCS_RENDERERS)) {
       writePage(route, renderDocsRoute(route, lang), lang);
     }
+
+    const blogIndex = renderBlogIndex(lang, posts);
+    writePage(
+      '/blog/',
+      renderLayout({
+        lang,
+        path: '/blog/',
+        title: blogIndex.title,
+        description: blogIndex.description,
+        body: blogIndex.body,
+        headExtra: `<link rel="alternate" type="application/rss+xml" title="UnionUser Blog" href="${SITE_URL}${url(lang, '/blog/feed.xml')}" />`,
+      }),
+      lang,
+    );
+    for (const post of posts) {
+      const route = `/blog/${post.slug}/`;
+      const page = renderPost(lang, post, posts);
+      writePage(
+        route,
+        renderLayout({
+          lang,
+          path: route,
+          title: page.title,
+          description: page.description,
+          body: page.body,
+          jsonLd: page.jsonLd,
+          ogType: page.ogType,
+          headExtra: page.headExtra,
+        }),
+        lang,
+      );
+    }
+    const feedDir = path.join(siteDir, lang === 'en' ? 'en/blog' : 'blog');
+    fs.mkdirSync(feedDir, { recursive: true });
+    fs.writeFileSync(path.join(feedDir, 'feed.xml'), renderFeed(lang, posts), 'utf8');
 
     const notFound = render404(lang);
     const html404 = renderLayout({
@@ -174,7 +224,7 @@ function main() {
   fs.writeFileSync(
     path.join(siteDir, 'llms.txt'),
     `# UnionUser\n\n> Licensing infrastructure for desktop software. Built on the Keygate engine.\n\n`
-      + `- Website: ${SITE_URL}\n- Desktop app licensing: ${SITE_URL}/use-cases/desktop-app-licensing/\n- Docs: ${SITE_URL}/docs/\n- API reference: ${SITE_URL}/docs/api/\n- OpenAPI: ${SITE_URL}/openapi.yaml\n- Pricing: ${SITE_URL}/pricing/\n- Contact: ${SITE_URL}/contact/\n`,
+      + `- Website: ${SITE_URL}\n- Desktop app licensing: ${SITE_URL}/use-cases/desktop-app-licensing/\n- Docs: ${SITE_URL}/docs/\n- Blog: ${SITE_URL}/blog/\n- Blog RSS: ${SITE_URL}/blog/feed.xml\n- API reference: ${SITE_URL}/docs/api/\n- OpenAPI: ${SITE_URL}/openapi.yaml\n- Pricing: ${SITE_URL}/pricing/\n- Contact: ${SITE_URL}/contact/\n`,
     'utf8',
   );
 

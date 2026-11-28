@@ -1,0 +1,258 @@
+[
+  {
+    "id": "electron-license-key-offline-activation",
+    "slug": "electron-license-key-offline-activation",
+    "tags": ["electron", "licensing", "activation"],
+    "zh": "Electron 桌面应用：授权码设计与离线激活的完整实践",
+    "en": "Electron desktop apps: license key design and offline activation in practice",
+    "angle": "从生成授权码、设备绑定、签名 token 到启动验签的完整链路，给出可落地的代码结构与边界条件"
+  },
+  {
+    "id": "tauri-license-verification-ed25519",
+    "slug": "tauri-license-verification-ed25519",
+    "tags": ["tauri", "rust", "licensing", "ed25519"],
+    "zh": "Tauri 应用用 Ed25519 做离线授权验签：Rust 端实现细节",
+    "en": "Ed25519 offline license verification in Tauri: Rust-side implementation details",
+    "angle": "公钥内置、token 格式、时钟回拨与宽限期处理，以及避免把私钥打包进安装包"
+  },
+  {
+    "id": "desktop-app-trial-design",
+    "slug": "desktop-app-trial-design",
+    "tags": ["licensing", "trials", "growth"],
+    "zh": "桌面软件试用期怎么设计：时间限制、功能限制还是次数限制",
+    "en": "Designing desktop app trials: time limits, feature gates, or usage counts",
+    "angle": "三种试用模型的转化率、盗用风险与实现成本对比，给出独立开发者的默认选择"
+  },
+  {
+    "id": "floating-license-vs-node-locked",
+    "slug": "floating-license-vs-node-locked",
+    "tags": ["licensing", "seats", "b2b"],
+    "zh": "浮动授权与单机绑定：To B 桌面软件该怎么选",
+    "en": "Floating licenses vs node-locked: choosing for B2B desktop software",
+    "angle": "并发席位、离线使用、客户 IT 环境的现实约束，以及两种模式能否混用"
+  },
+  {
+    "id": "prevent-license-key-sharing",
+    "slug": "prevent-license-key-sharing",
+    "tags": ["licensing", "anti-piracy"],
+    "zh": "授权码被共享和转卖：桌面软件能做的几层防御",
+    "en": "When license keys get shared and resold: practical defenses for desktop apps",
+    "angle": "设备数量上限、异地登录检测、并发校验与吊销策略，明确哪些手段误伤用户"
+  },
+  {
+    "id": "subscription-vs-perpetual-license",
+    "slug": "subscription-vs-perpetual-license",
+    "tags": ["licensing", "pricing", "business"],
+    "zh": "桌面软件订阅制还是买断制：收入结构与用户心理",
+    "en": "Subscription or perpetual licenses: revenue structure and user expectations",
+    "angle": "现金流、升级收入、用户流失与版本策略，给出混合定价的可行组合"
+  },
+  {
+    "id": "license-server-from-scratch",
+    "slug": "license-server-from-scratch",
+    "tags": ["licensing", "backend", "build-vs-buy"],
+    "zh": "自研授权服务器到底要花多少时间：一份诚实的清单",
+    "en": "How long a DIY license server really takes: an honest checklist",
+    "angle": "从数据库设计、签发、吊销到客户门户与支付对接，逐项估算工作量与长期维护成本"
+  },
+  {
+    "id": "offline-grace-period-design",
+    "slug": "offline-grace-period-design",
+    "tags": ["licensing", "offline", "reliability"],
+    "zh": "离线宽限期设计：断网用户不该被授权系统惩罚",
+    "en": "Designing offline grace periods: don't punish users for bad networks",
+    "angle": "续验间隔与到期时间的分离、时钟回拨检测、宽限期内仍要保证收入安全"
+  },
+  {
+    "id": "device-fingerprint-stability",
+    "slug": "device-fingerprint-stability",
+    "tags": ["licensing", "devices"],
+    "zh": "设备指纹怎么做才稳定：桌面端的硬件标识陷阱",
+    "en": "Stable device fingerprints on desktop: the pitfalls of hardware identifiers",
+    "angle": "MAC 地址随机化、硬件更换、虚拟机与克隆镜像，给出组合指纹与容错策略"
+  },
+  {
+    "id": "stripe-checkout-desktop-app",
+    "slug": "stripe-checkout-desktop-app",
+    "tags": ["payments", "stripe", "licensing"],
+    "zh": "桌面应用接入 Stripe：从 Checkout 到自动发授权",
+    "en": "Stripe for desktop apps: from Checkout to automatic license issuance",
+    "angle": "webhook 幂等、成功页兜底、退款与订阅状态同步，避免支付和授权状态漂移"
+  },
+  {
+    "id": "license-revocation-refund",
+    "slug": "license-revocation-refund",
+    "tags": ["licensing", "payments", "support"],
+    "zh": "退款、拒付和授权吊销：桌面软件的售后状态机",
+    "en": "Refunds, chargebacks and license revocation: the post-sale state machine",
+    "angle": "宽限、吊销、重新激活的流程设计，兼顾用户体验与收入安全"
+  },
+  {
+    "id": "seat-management-team-licenses",
+    "slug": "seat-management-team-licenses",
+    "tags": ["licensing", "seats", "teams"],
+    "zh": "团队席位管理：成员离职、暂停与席位回收",
+    "en": "Team seat management: offboarding, pausing and reclaiming seats",
+    "angle": "所有者与成员密钥分离、席位暂停即释放、管理员自助操作的价值"
+  },
+  {
+    "id": "electron-code-signing-updates",
+    "slug": "electron-code-signing-updates",
+    "tags": ["electron", "updates", "distribution"],
+    "zh": "Electron 代码签名与自动更新：授权接入时最容易踩的坑",
+    "en": "Electron code signing and auto-updates: the traps when adding licensing",
+    "angle": "签名、公证、增量更新的兼容性问题，以及更新通道与授权版本的联动"
+  },
+  {
+    "id": "tauri-vs-electron-2026",
+    "slug": "tauri-vs-electron-2026",
+    "tags": ["tauri", "electron", "tech-stack"],
+    "zh": "Tauri 还是 Electron：2026 年桌面技术选型的冷静对比",
+    "en": "Tauri or Electron: a sober 2026 comparison for desktop stacks",
+    "angle": "包体积、内存、生态成熟度、WebView 兼容性与团队技能，按产品类型给建议"
+  },
+  {
+    "id": "dotnet-wpf-licensing",
+    "slug": "dotnet-wpf-licensing",
+    "tags": ["dotnet", "wpf", "licensing"],
+    "zh": ".NET / WPF 应用授权：离线证书与在线激活的组合方案",
+    "en": ".NET / WPF licensing: combining online activation with offline certificates",
+    "angle": "签名证书、机器码、程序集保护与常见破解路径，给出分层防御建议"
+  },
+  {
+    "id": "qt-desktop-licensing",
+    "slug": "qt-desktop-licensing",
+    "tags": ["qt", "cpp", "licensing"],
+    "zh": "Qt 桌面应用授权实践：C++ 客户端如何安全验签",
+    "en": "Licensing Qt desktop apps: safe signature verification in C++ clients",
+    "angle": "用成熟加密库验签、密钥管理、Qt 版本与部署差异，以及 Flask/后端配合"
+  },
+  {
+    "id": "flutter-desktop-licensing",
+    "slug": "flutter-desktop-licensing",
+    "tags": ["flutter", "licensing"],
+    "zh": "Flutter 桌面端授权：Dart 客户端验签与状态管理",
+    "en": "Licensing Flutter desktop apps: verification and state in Dart",
+    "angle": "Dart 加密库选择、本地存储、多窗口状态同步与平台差异"
+  },
+  {
+    "id": "desktop-app-anti-piracy-practical",
+    "slug": "desktop-app-anti-piracy-practical",
+    "tags": ["anti-piracy", "licensing"],
+    "zh": "桌面软件防破解的务实程度：不要把精力花错地方",
+    "en": "How much anti-piracy is worth it for desktop software",
+    "angle": "混淆、完整性校验与服务端验证的投入产出，明确授权系统的定位不是强 DRM"
+  },
+  {
+    "id": "license-key-format-design",
+    "slug": "license-key-format-design",
+    "tags": ["licensing", "design"],
+    "zh": "授权码格式设计：校验位、分组与可离线解析",
+    "en": "Designing license key formats: checksums, grouping and offline parsing",
+    "angle": "可读性、防手误、长度与熵的平衡，以及哪些信息不该放在码里"
+  },
+  {
+    "id": "keygen-sh-alternative",
+    "slug": "keygen-sh-alternative",
+    "tags": ["licensing", "comparison"],
+    "zh": "Keygen.sh 之外的选择：桌面授权平台的横向对比",
+    "en": "Beyond Keygen.sh: comparing desktop licensing platforms",
+    "angle": "定价、自托管、离线验签、支付集成与客户门户，按团队规模给建议"
+  },
+  {
+    "id": "offline-license-file-format",
+    "slug": "offline-license-file-format",
+    "tags": ["licensing", "security"],
+    "zh": "离线授权文件格式：JWT、PASETO 还是自定义签名",
+    "en": "Offline license file formats: JWT, PASETO or custom signatures",
+    "angle": "安全性、可撤销性、解析复杂度与跨语言支持，给出默认推荐"
+  },
+  {
+    "id": "electron-sqlite-license-storage",
+    "slug": "electron-sqlite-license-storage",
+    "tags": ["electron", "security"],
+    "zh": "Electron 本地授权状态存储：防篡改与容灾",
+    "en": "Storing license state locally in Electron: tamper-resistance and recovery",
+    "angle": "不要把信任放在本地文件；签名 token、完整性校验与损坏恢复策略"
+  },
+  {
+    "id": "windows-registry-license-tamper",
+    "slug": "windows-registry-license-tamper",
+    "tags": ["windows", "licensing", "security"],
+    "zh": "Windows 注册表存授权容易被改？该怎么设计",
+    "en": "Storing licenses in the Windows registry: making tampering harder",
+    "angle": "注册表只是缓存不是真相；多位置冗余、签名校验与服务器对账"
+  },
+  {
+    "id": "mac-app-notarization-licensing",
+    "slug": "mac-app-notarization-licensing",
+    "tags": ["macos", "distribution", "licensing"],
+    "zh": "macOS 公证、沙盒与授权接入的兼容性问题",
+    "en": "macOS notarization, sandboxing and licensing compatibility",
+    "angle": "签名与公证流程、沙盒下的文件位置、钥匙串存储与更新分发"
+  },
+  {
+    "id": "license-analytics-churn",
+    "slug": "license-analytics-churn",
+    "tags": ["analytics", "licensing", "growth"],
+    "zh": "授权数据能告诉你的流失信号：激活率、续验率与设备分布",
+    "en": "Churn signals in license data: activation, check-in and device distribution",
+    "angle": "把授权系统当运营工具，找出流失前的行为变化"
+  },
+  {
+    "id": "self-hosted-license-server-guide",
+    "slug": "self-hosted-license-server-guide",
+    "tags": ["self-hosted", "licensing", "ops"],
+    "zh": "自托管授权服务器的部署清单：备份、密钥与升级",
+    "en": "Self-hosting a license server: backups, keys and upgrades",
+    "angle": "数据备份、签名密钥轮换、高可用与合规要求"
+  },
+  {
+    "id": "desktop-app-pricing-tiers",
+    "slug": "desktop-app-pricing-tiers",
+    "tags": ["pricing", "business"],
+    "zh": "桌面软件定价分层：免费版、Pro 版和企业版各放什么",
+    "en": "Tiered pricing for desktop software: what belongs in Free, Pro and Enterprise",
+    "angle": "用授权名额、席位和功能权益划分档位，避免免费版吃掉付费转化"
+  },
+  {
+    "id": "trial-to-paid-conversion",
+    "slug": "trial-to-paid-conversion",
+    "tags": ["trials", "growth"],
+    "zh": "试用转付费：桌面软件里最有效的几个转化触点",
+    "en": "Trial to paid: the highest-leverage conversion moments in desktop apps",
+    "angle": "试用到期前的提示、功能边界、支付流程与授权即时生效"
+  },
+  {
+    "id": "license-renewal-reminders",
+    "slug": "license-renewal-reminders",
+    "tags": ["subscriptions", "licensing"],
+    "zh": "续费提醒与到期处理：订阅制桌面软件的必修课",
+    "en": "Renewal reminders and expiry handling for subscription desktop software",
+    "angle": "到期前提醒、宽限期、降级模式与支付失败的挽回流程"
+  },
+  {
+    "id": "desktop-app-distribution-channels",
+    "slug": "desktop-app-distribution-channels",
+    "tags": ["distribution", "licensing"],
+    "zh": "桌面软件分发渠道与授权：官网、商店与代理商",
+    "en": "Desktop distribution channels and licensing: direct, stores and resellers",
+    "angle": "不同渠道的授权发放与对账，商店政策对授权模式的影响"
+  },
+  {
+    "id": "build-vs-buy-licensing",
+    "slug": "build-vs-buy-licensing",
+    "tags": ["build-vs-buy", "licensing"],
+    "zh": "自研还是采购授权系统：一张决策表",
+    "en": "Build or buy a licensing system: a decision table",
+    "angle": "团队规模、合规、自托管需求与总拥有成本，给出清晰的判断标准"
+  },
+  {
+    "id": "electron-updater-license-gate",
+    "slug": "electron-updater-license-gate",
+    "tags": ["electron", "updates", "licensing"],
+    "zh": "自动更新与授权联动：过期的授权还能不能更新",
+    "en": "Linking auto-updates to licenses: should expired licenses still get updates",
+    "angle": "更新通道策略、版本权益与安全补丁的例外处理"
+  }
+]

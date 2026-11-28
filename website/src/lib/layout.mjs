@@ -26,6 +26,7 @@ const NAV = [
   { path: '/docs/', zh: '文档', en: 'Docs' },
   { path: '/pricing/', zh: '定价', en: 'Pricing' },
   { path: '/compare/', zh: '对比', en: 'Compare' },
+  { path: '/blog/', zh: '博客', en: 'Blog' },
   { path: '/faq/', zh: '常见问题', en: 'FAQ' },
 ];
 
@@ -237,6 +238,8 @@ export function renderLayout({
   bodyClass = '',
   jsonLd = null,
   noindex = false,
+  ogType = 'website',
+  headExtra = '',
 }) {
   const canonical = `${SITE_URL}${url(lang, path)}`;
   const zhUrl = `${SITE_URL}${url('zh', path)}`;
@@ -256,8 +259,9 @@ export function renderLayout({
   <link rel="alternate" hreflang="x-default" href="${enUrl}" />
   ${path === '/' ? '<meta name="baidu-site-verification" content="codeva-Y9405jAbrm" />' : ''}
   ${noindex ? '<meta name="robots" content="noindex" />' : ''}
+  ${headExtra}
   ${noindex ? '' : renderGeoRedirect(lang)}
-  <meta property="og:type" content="website" />
+  <meta property="og:type" content="${ogType}" />
   <meta property="og:site_name" content="${siteName}" />
   <meta property="og:title" content="${esc(ogTitle)}" />
   <meta property="og:description" content="${esc(description)}" />
