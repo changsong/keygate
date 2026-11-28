@@ -254,6 +254,7 @@ export function renderLayout({
   <link rel="alternate" hreflang="zh-CN" href="${zhUrl}" />
   <link rel="alternate" hreflang="en" href="${enUrl}" />
   <link rel="alternate" hreflang="x-default" href="${enUrl}" />
+  ${path === '/' ? '<meta name="baidu-site-verification" content="codeva-Y9405jAbrm" />' : ''}
   ${noindex ? '<meta name="robots" content="noindex" />' : ''}
   ${noindex ? '' : renderGeoRedirect(lang)}
   <meta property="og:type" content="website" />
