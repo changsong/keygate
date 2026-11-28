@@ -204,6 +204,7 @@ function renderFooter(lang) {
       </div>
       <div class="footer-col">
         <h4>${t(lang, '资源', 'Resources')}</h4>
+        ${link(url(lang, '/blog/'), t(lang, '博客', 'Blog'))}
         ${link(url(lang, '/faq/'), t(lang, '常见问题', 'FAQ'))}
         ${link(url(lang, '/changelog/'), t(lang, '更新日志', 'Changelog'))}
         ${link(url(lang, '/contact/'), t(lang, '预约演示', 'Book a demo'))}

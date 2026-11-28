@@ -112,7 +112,7 @@ function relatedPosts(post, allPosts, lang) {
   return scored.slice(0, 3).map((item) => item.post);
 }
 
-function postCard(lang, post) {
+export function postCard(lang, post) {
   const href = url(lang, `/blog/${post.slug}/`);
   return `<article class="post-card">
     <div class="post-meta"><time datetime="${post.date}">${formatDate(lang, post.date)}</time> · ${readingTime(

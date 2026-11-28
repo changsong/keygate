@@ -10,6 +10,7 @@ import {
   ctaBand,
   codeBlock,
 } from './components.mjs';
+import { loadPosts, postCard } from './blog.mjs';
 
 const h = (lang, zh, en) => t(lang, zh, en);
 const contact = (lang, plan) => url(lang, `/contact/?plan=${plan}`);
@@ -502,6 +503,26 @@ export function renderHome(lang) {
       ${faqList(homeFaq(lang))}
     </div>
   </section>
+
+  ${(() => {
+    const latest = loadPosts().slice(0, 3);
+    if (!latest.length) return '';
+    return `<section class="section section-soft">
+    <div class="container">
+      ${sectionHead({
+        eyebrow: h(lang, '博客', 'Blog'),
+        title: h(lang, '桌面授权与技术栈的实战文章', 'Practical writing on desktop licensing and stacks'),
+        sub: h(
+          lang,
+          '每天更新，中英双语：技术选型、授权接入、离线验签、订阅计费与防破解。',
+          'Updated daily in Chinese and English: stack choices, licensing integration, offline verification, subscriptions and anti-piracy.',
+        ),
+      })}
+      <div class="post-grid">${latest.map((post) => postCard(lang, post)).join('')}</div>
+      <p class="pricing-note"><a href="${url(lang, '/blog/')}">${h(lang, '查看全部文章', 'Read all articles')} →</a> · <a href="${url(lang, '/blog/feed.xml')}">RSS</a></p>
+    </div>
+  </section>`;
+  })()}
 
   <section class="section">
     <div class="container">
