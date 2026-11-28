@@ -15,6 +15,7 @@ import {
   renderChangelog,
   renderLegal,
   render404,
+  renderDesktopAppLicensing,
 } from './src/lib/pages.mjs';
 import { DOCS_RENDERERS } from './src/lib/docs.mjs';
 
@@ -30,6 +31,7 @@ const MARKETING_ROUTES = {
   '/how-it-works/': renderHowItWorks,
   '/pricing/': renderPricing,
   '/compare/': renderCompare,
+  '/use-cases/desktop-app-licensing/': renderDesktopAppLicensing,
   '/faq/': renderFaq,
   '/contact/': renderContact,
   '/changelog/': renderChangelog,
@@ -44,6 +46,7 @@ const PRIORITY = {
   '/how-it-works/': 0.8,
   '/docs/': 0.8,
   '/docs/quickstart/': 0.8,
+  '/use-cases/desktop-app-licensing/': 0.8,
 };
 
 function writePage(route, html, lang) {
@@ -136,7 +139,9 @@ function main() {
   copyAssets();
   copyPrototype();
 
-  const routes = [...Object.keys(MARKETING_ROUTES), ...Object.keys(DOCS_RENDERERS)];
+  const routes = [...Object.keys(MARKETING_ROUTES), ...Object.keys(DOCS_RENDERERS)].map(
+    (route) => ({ route }),
+  );
 
   for (const lang of ['zh', 'en']) {
     for (const route of Object.keys(MARKETING_ROUTES)) {
@@ -169,7 +174,7 @@ function main() {
   fs.writeFileSync(
     path.join(siteDir, 'llms.txt'),
     `# UnionUser\n\n> Licensing infrastructure for desktop software. Built on the Keygate engine.\n\n`
-      + `- Website: ${SITE_URL}\n- Docs: ${SITE_URL}/docs/\n- API reference: ${SITE_URL}/docs/api/\n- OpenAPI: ${SITE_URL}/openapi.yaml\n- Pricing: ${SITE_URL}/pricing/\n- Contact: ${SITE_URL}/contact/\n`,
+      + `- Website: ${SITE_URL}\n- Desktop app licensing: ${SITE_URL}/use-cases/desktop-app-licensing/\n- Docs: ${SITE_URL}/docs/\n- API reference: ${SITE_URL}/docs/api/\n- OpenAPI: ${SITE_URL}/openapi.yaml\n- Pricing: ${SITE_URL}/pricing/\n- Contact: ${SITE_URL}/contact/\n`,
     'utf8',
   );
 

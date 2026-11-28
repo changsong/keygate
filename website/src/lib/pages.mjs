@@ -8,6 +8,7 @@ import {
   sectionHead,
   faqList,
   ctaBand,
+  codeBlock,
 } from './components.mjs';
 
 const h = (lang, zh, en) => t(lang, zh, en);
@@ -85,14 +86,14 @@ function featureCards(lang) {
 
 function steps(lang) {
   const items = [
-    ['注册工作区', 'Create workspace', '邮箱验证码登录，30 秒完成。'],
+    ['获取工作区', 'Get a workspace', '服务方开通专属地址，邮箱验证码登录。'],
     ['创建产品与套餐', 'Add product & plan', '设置设备数、宽限期与权益。'],
     ['生成授权', 'Issue licenses', '后台手动发码，或接入 Stripe 自动发放。'],
     ['客户端激活', 'Activate in the app', '调用 activate，保存签名 token。'],
     ['上线并观察', 'Ship & observe', '离线验签；后台看设备、支付与更新。'],
   ];
   const en = [
-    'Sign in with an email code. Takes 30 seconds.',
+    'Your provider opens a dedicated address; sign in with an email code.',
     'Set device limits, grace period and entitlements.',
     'Issue keys manually, or let Stripe issue them.',
     'Call activate and store the signed token.',
@@ -1339,6 +1340,339 @@ export function renderCompare(lang) {
     </div>
   </section>`;
   return { title, description, body };
+}
+
+/* Desktop app licensing landing page */
+
+export function renderDesktopAppLicensing(lang) {
+  const title = h(
+    lang,
+    '桌面软件授权 · 不用自己搭授权服务器 · UnionUser',
+    'Desktop app licensing without a license server · UnionUser',
+  );
+  const description = h(
+    lang,
+    '给付费桌面软件加授权：设备激活、离线 Ed25519 验签、席位、订阅与客户门户。免费档 1 个产品、100 份许可证，设计伙伴 3 个月 Pro。',
+    'Licensing for paid desktop apps: device activation, offline Ed25519 verification, seats, subscriptions and a customer portal. Free tier: one product, 100 licenses.',
+  );
+
+  const problems = [
+    {
+      icon: 'devices',
+      zh: ['客户换电脑', '每换一台机器就要人工重置激活，支持工单越积越多，客户还觉得你反应慢。'],
+      en: ['Customers change machines', 'Every new laptop becomes a manual activation reset. Support tickets pile up and customers think you are slow.'],
+    },
+    {
+      icon: 'clock',
+      zh: ['试用悄悄变成长期使用', '没有设备绑定和到期续验，一个试用码可以被复制到很多台机器。'],
+      en: ['Trials leak into paid use', 'Without device binding and expiry checks, one trial key ends up on a dozen machines.'],
+    },
+    {
+      icon: 'refresh',
+      zh: ['支付和授权对不上', '退款、续费、升级发生在支付平台，授权状态却留在另一套系统里。'],
+      en: ['Payments and licenses drift apart', 'Refunds, renewals and upgrades happen in the payment platform while license state lives somewhere else.'],
+    },
+  ];
+
+  const comparison = [
+    [
+      h(lang, '设备激活与名额', 'Device activation & limits'),
+      h(lang, '自己写', 'Build it'),
+      h(lang, '基础', 'Basic'),
+      h(lang, '内建', 'Built in'),
+    ],
+    [
+      h(lang, '离线验签', 'Offline verification'),
+      h(lang, '自己写', 'Build it'),
+      h(lang, '通常没有', 'Usually none'),
+      h(lang, 'Ed25519', 'Ed25519'),
+    ],
+    [
+      h(lang, '席位与成员密钥', 'Seats & member keys'),
+      h(lang, '自己写', 'Build it'),
+      h(lang, '没有', 'None'),
+      h(lang, '内建', 'Built in'),
+    ],
+    [
+      h(lang, '客户自助门户', 'Customer portal'),
+      h(lang, '自己写', 'Build it'),
+      h(lang, '基础', 'Basic'),
+      h(lang, '内建', 'Built in'),
+    ],
+    [
+      h(lang, '订阅、买断、试用', 'Subscriptions, perpetual, trials'),
+      h(lang, '自己写', 'Build it'),
+      h(lang, '取决于平台', 'Depends'),
+      h(lang, '内建', 'Built in'),
+    ],
+    [
+      h(lang, '自托管', 'Self-hosted'),
+      h(lang, '你的服务器', 'Your server'),
+      h(lang, '没有', 'No'),
+      h(lang, '商业授权', 'Commercial license'),
+    ],
+    [
+      h(lang, '第一份许可证上线', 'First license in production'),
+      h(lang, '1–2 周', '1–2 weeks'),
+      h(lang, '几小时', 'Hours'),
+      h(lang, '约 30 分钟', 'About 30 minutes'),
+    ],
+  ];
+
+  const faqs = [
+    {
+      q: h(lang, '需要改我的数据库吗？', 'Do I need to change my database?'),
+      a: h(
+        lang,
+        '不需要。许可证、设备和支付状态都在 UnionUser；客户端本地只保存授权码和签名 token，存在你已有的配置目录即可。',
+        'No. Licenses, devices and payment state live in UnionUser. The client only stores the key and signed token in the settings location you already use.',
+      ),
+    },
+    {
+      q: h(lang, '能私有化部署吗？', 'Can we self-host it?'),
+      a: h(
+        lang,
+        '可以。自托管需要商业授权，服务与数据库都跑在你们自己的环境，签名私钥不出内网。',
+        'Yes. Self-hosting requires a commercial license; the service and database run in your environment and the signing key never leaves it.',
+      ),
+    },
+    {
+      q: h(lang, '这是 DRM 吗？', 'Is this DRM?'),
+      a: h(
+        lang,
+        '不是强 DRM。它提供设备绑定、离线验签、名额和到期续验，定位是商业门槛与运营工具；真正的防破解还要配合代码混淆和关键功能服务端校验。',
+        'Not strong DRM. It provides device binding, offline verification, slot limits and expiry checks — a commercial gate and operations tool. Real hardening still needs code protection and server-side checks for key features.',
+      ),
+    },
+    {
+      q: h(lang, '支持哪些技术栈？', 'Which stacks work?'),
+      a: h(
+        lang,
+        '任何能发 HTTPS 请求并做 Ed25519 验签的语言。现有指南覆盖 JavaScript/Node（含 Electron）、Rust/Tauri、Python、Java 与 PHP；其他技术栈可照 API 文档接入。',
+        'Any language that can make HTTPS requests and verify Ed25519 signatures. Existing guides cover JavaScript/Node (including Electron), Rust/Tauri, Python, Java and PHP; other stacks can follow the API reference.',
+      ),
+    },
+    {
+      q: h(lang, '多少钱？', 'What does it cost?'),
+      a: h(
+        lang,
+        '免费档 1 个产品、100 份许可证；Pro 每月 $29，3 个产品、1,000 份许可证。设计伙伴可免费使用 3 个月 Pro。',
+        'Free tier: one product and 100 licenses. Pro is $29/month for three products and 1,000 licenses. Design partners get three months of Pro free.',
+      ),
+    },
+  ];
+
+  const plain = (value) => String(value).replace(/<[^>]+>/g, '');
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((item) => ({
+      '@type': 'Question',
+      name: plain(item.q),
+      acceptedAnswer: { '@type': 'Answer', text: plain(item.a) },
+    })),
+  };
+
+  const body = `
+  <section class="docs-hero">
+    <div class="container">
+      <div class="breadcrumbs"><a href="${url(lang, '/')}">${h(lang, '首页', 'Home')}</a><span>/</span><span>${h(lang, '桌面软件授权', 'Desktop app licensing')}</span></div>
+      <h1>${h(lang, '给桌面软件加授权，不用自己搭授权服务器', 'License your desktop app without building a license server')}</h1>
+      <p>${h(
+        lang,
+        'UnionUser 提供授权码、设备激活、离线 Ed25519 验签、席位和客户门户。免费档 1 个产品、100 份许可证；客户多了再升级。',
+        'UnionUser gives you keys, device activation, offline Ed25519 verification, seats and a customer portal. Start free with one product and 100 licenses; upgrade when your customer list outgrows it.',
+      )}</p>
+      <div class="hero-actions">
+        ${button(contact(lang, 'trial'), h(lang, '免费开始', 'Start free'), 'primary')}
+        ${button(docs(lang, '/docs/quickstart/'), h(lang, '看 5 分钟接入', 'Read the quickstart'), 'ghost')}
+      </div>
+      <p class="pricing-note">${h(
+        lang,
+        '设计伙伴：免费 3 个月 Pro，换一次真实反馈。',
+        'Design partners: three months of Pro free in exchange for honest feedback.',
+      )}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      ${sectionHead({
+        eyebrow: h(lang, '三个常见问题', 'Three common problems'),
+        title: h(lang, '授权系统真正难的不是生成一个码', 'Generating a key is the easy part'),
+        center: true,
+      })}
+      <div class="grid grid-3">
+        ${problems
+          .map(
+            (item) => `<article class="card">
+              <span class="icon-box">${icon(item.icon)}</span>
+              <h3>${h(lang, item.zh[0], item.en[0])}</h3>
+              <p>${h(lang, item.zh[1], item.en[1])}</p>
+            </article>`,
+          )
+          .join('')}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft">
+    <div class="container">
+      <div class="split">
+        <div class="split-copy">
+          <div class="eyebrow">${icon('bolt', 15)} ${h(lang, '接入', 'Integration')}</div>
+          <h2>${h(lang, '四个动作，半小时跑通', 'Four actions, about thirty minutes')}</h2>
+          <p>${h(
+            lang,
+            '产品、套餐、许可证都可以在后台点出来，也可以走 API。客户端只做两件事：激活时换一个签名 token，启动时本地验签。',
+            'Create products, plans and licenses in the dashboard or over the API. The client only does two things: exchange a key for a signed token on activation, and verify it locally on startup.',
+          )}</p>
+          ${checklist(
+            h(lang, [
+              '建产品与套餐：授权模型、设备上限、宽限期、权益。',
+              '签发许可证：后台手动发，或接 Stripe 自动发。',
+              '客户端激活：POST 授权码 + 设备标识，拿回 token。',
+              '启动验签：校验签名、did 与 exp，读取权益。',
+            ], [
+              'Create a product and plan: model, device limit, grace period, entitlements.',
+              'Issue a license: manually in the dashboard, or automatically through Stripe.',
+              'Activate: POST the key and device id, receive a signed token.',
+              'Verify on startup: signature, did and exp, then read entitlements.',
+            ]),
+          )}
+          <div class="hero-actions">
+            ${button(docs(lang, '/docs/quickstart/'), h(lang, '完整快速开始', 'Full quickstart'), 'primary', 'btn-sm')}
+            ${button(docs(lang, '/docs/guides/javascript/'), h(lang, 'JavaScript 示例', 'JavaScript example'), 'ghost', 'btn-sm')}
+          </div>
+        </div>
+        <div>
+          ${codeBlock({
+            filename: 'activate.js',
+            lang: 'javascript',
+            copyLabel: h(lang, '复制', 'Copy'),
+            code: `const res = await fetch(
+  'https://keygate.unionuser.com/api/v1/license/activate',
+  {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      license_key: userKey,
+      identifier: deviceId,
+      identifier_type: 'device',
+    }),
+  },
+);
+const json = await res.json();
+if (!json.success) throw new Error(json.error.code);
+await store.save(json.data.token);`,
+          })}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      ${sectionHead({
+        eyebrow: h(lang, '能力', 'What you get'),
+        title: h(lang, '一套模型覆盖桌面授权的日常', 'One model for the daily work of desktop licensing'),
+        center: true,
+      })}
+      <div class="grid grid-3">
+        ${[
+          ['key', h(lang, '授权码与设备名额', 'Keys and device slots'), h(lang, '激活、校验、停用；换机释放名额，超限返回明确错误。', 'Activate, verify, deactivate; moving a machine frees a slot and over-limit returns a clear error.')],
+          ['shield', h(lang, '离线 Ed25519 验签', 'Offline Ed25519'), h(lang, '客户端只内置公钥，私钥留在服务器；断网也能校验。', 'The client pins only the public key; the private key stays on the server. Verification works offline.')],
+          ['users', h(lang, '席位与成员密钥', 'Seats & member keys'), h(lang, '按席位销售时，每个成员有自己的密钥，席位暂停即释放。', 'On seat-based plans each member has a key; pausing a seat frees it.')],
+          ['card', h(lang, '订阅、买断与试用', 'Subscriptions, perpetual, trials'), h(lang, 'Stripe 支付、续费、退款与宽限期，状态和授权保持一致。', 'Stripe payments, renewals, refunds and grace periods stay in sync with license state.')],
+          ['globe', h(lang, '客户自助门户', 'Customer portal'), h(lang, '客户自己认领许可证、移除旧设备、下载更新、管理账单。', 'Customers claim licenses, remove old devices, download updates and manage billing themselves.')],
+          ['server', h(lang, '自托管与多工作空间', 'Self-hosting & workspaces'), h(lang, '可私有化部署；每个客户一个独立工作空间和子域。', 'Self-host when needed; give each customer an isolated workspace and subdomain.')],
+        ]
+          .map(
+            ([ic, heading, copy]) => `<article class="card">
+              <span class="icon-box">${icon(ic)}</span>
+              <h3>${heading}</h3>
+              <p>${copy}</p>
+            </article>`,
+          )
+          .join('')}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft">
+    <div class="container">
+      ${sectionHead({
+        eyebrow: h(lang, '对比', 'Compare'),
+        title: h(lang, '自建、支付平台自带、还是 UnionUser', 'In-house, payment-platform keys, or UnionUser'),
+        center: true,
+      })}
+      <div class="table-wrap">
+        <table class="compare">
+          <thead><tr>
+            <th>${h(lang, '维度', 'Dimension')}</th><th>${h(lang, '自研', 'In-house')}</th><th>${h(lang, '支付平台授权码', 'Payment-platform keys')}</th><th>UnionUser</th>
+          </tr></thead>
+          <tbody>${comparison
+            .map(
+              (row) =>
+                `<tr>${row
+                  .map((cell, i) => (i === 0 ? `<td>${cell}</td>` : `<td>${cell}</td>`))
+                  .join('')}</tr>`,
+            )
+            .join('')}</tbody>
+        </table>
+      </div>
+      <p class="pricing-note">${h(
+        lang,
+        '支付平台自带的授权码适合“一个静态码、不做设备绑定”的简单场景；UnionUser 多了设备、离线、席位和门户。按实际需求选，不必过度设计。',
+        'Payment-platform keys are fine for a static key with no device binding. UnionUser adds devices, offline verification, seats and a portal. Choose what your product actually needs.',
+      )}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container" style="max-width:900px">
+      ${sectionHead({
+        eyebrow: h(lang, '适合与不适合', 'Fit'),
+        title: h(lang, '什么时候不需要 UnionUser', 'When you do not need UnionUser'),
+        center: true,
+      })}
+      <ul>
+        <li>${h(lang, '只需要一个静态授权码、在支付成功页展示，不做设备绑定：用支付平台自带的 License Key 就够。', 'You only need a static key shown on the payment success page, with no device binding: your payment platform’s license keys are enough.')}</li>
+        <li>${h(lang, '没有桌面客户端、不涉及离线使用：不需要设备激活这一层。', 'There is no desktop client and nothing runs offline: you do not need device activation.')}</li>
+        <li>${h(lang, '已经有专门团队和成熟的自建授权基础设施：继续维护通常比迁移更划算。', 'You already have a dedicated team and mature in-house licensing infrastructure: maintaining it is usually cheaper than migrating.')}</li>
+      </ul>
+      <p>${h(
+        lang,
+        '如果上面有一条符合，直接跳过；如果不确定，发一个场景给我们，48 小时内回复可行性判断。',
+        'If any of these match, skip it. If you are unsure, send us your scenario and we will reply within 48 hours with a feasibility call.',
+      )}</p>
+    </div>
+  </section>
+
+  <section class="section section-soft">
+    <div class="container" style="max-width:900px">
+      <h2>${h(lang, '常见问题', 'Common questions')}</h2>
+      ${faqList(faqs)}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      ${ctaBand(lang, {
+        title: h(lang, '先用一个产品试起来', 'Start with one product'),
+        sub: h(
+          lang,
+          '免费档 1 个产品、100 份许可证；跑通激活与离线验签，再决定要不要升级。',
+          'The free tier covers one product and 100 licenses. Get activation and offline verification working before you upgrade.',
+        ),
+        primaryLabel: h(lang, '免费开始', 'Start free'),
+        primaryHref: contact(lang, 'trial'),
+        secondaryLabel: h(lang, '阅读接入文档', 'Read the docs'),
+        secondaryHref: docs(lang, '/docs/quickstart/'),
+      })}
+    </div>
+  </section>`;
+  return { title, description, body, jsonLd };
 }
 
 /* FAQ */

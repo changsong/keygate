@@ -15,6 +15,7 @@ const DOCS_NAV = [
     title: { zh: '开始使用', en: 'Getting started' },
     items: [
       { path: '/docs/quickstart/', zh: '快速开始', en: 'Quickstart' },
+      { path: '/docs/workspaces/', zh: '工作空间与成员', en: 'Workspaces & members' },
       { path: '/docs/concepts/', zh: '核心概念', en: 'Core concepts' },
       { path: '/docs/errors/', zh: '错误码', en: 'Error codes' },
     ],
@@ -194,6 +195,7 @@ export function renderDocsIndex(lang) {
   );
   const cards = [
     { icon: 'bolt', path: '/docs/quickstart/', zh: ['5 分钟快速开始', '从建产品到第一台设备激活。'], en: ['5-minute quickstart', 'From creating a product to the first activated device.'] },
+    { icon: 'users', path: '/docs/workspaces/', zh: ['工作空间与成员', '所有者、管理员与普通成员的各自操作。'], en: ['Workspaces & members', 'What owners, admins and members each do.'] },
     { icon: 'layers', path: '/docs/concepts/', zh: ['核心概念', '产品、套餐、授权、设备、席位与权益。'], en: ['Core concepts', 'Products, plans, licenses, devices, seats and entitlements.'] },
     { icon: 'code', path: '/docs/guides/javascript/', zh: ['接入示例', 'Java、JavaScript、Python、Rust、PHP。'], en: ['Integration guides', 'Java, JavaScript, Python, Rust and PHP.'] },
     { icon: 'terminal', path: '/docs/api/', zh: ['API 参考', '由 OpenAPI 生成，覆盖全部公开端点。'], en: ['API reference', 'Generated from OpenAPI and covering every public endpoint.'] },
@@ -229,6 +231,7 @@ export function renderDocsIndex(lang) {
     <h2>${h(lang, '建议的阅读顺序', 'Suggested path')}</h2>
     <ol>
       <li>${h(lang, '快速开始：跑通激活与离线验签。', 'Quickstart: get activation and offline verification working.')}</li>
+      <li>${h(lang, '工作空间与成员：确认账号、角色与开通方式。', 'Workspaces & members: confirm accounts, roles and provisioning.')}</li>
       <li>${h(lang, '核心概念：理解 token、exp、vun、权益与席位。', 'Core concepts: token, exp, vun, entitlements and seats.')}</li>
       <li>${h(lang, '对应语言指南：完整闭环与错误处理。', 'Your language guide: the full loop and error handling.')}</li>
       <li>${h(lang, 'API 参考与自托管：上线前确认边界。', 'API reference and self-hosting: confirm the boundaries before launch.')}</li>
@@ -267,11 +270,11 @@ export function renderQuickstart(lang) {
       '这份指南假设你已经拿到一个工作区。每个步骤都给出后台操作与对应的 API。',
       'This guide assumes you already have a workspace. Each step gives the dashboard action and the underlying API.',
     )}</p>
-    <h2>1. ${h(lang, '创建工作区', 'Create a workspace')}</h2>
+    <h2>1. ${h(lang, '获取工作空间', 'Get a workspace')}</h2>
     <p>${h(
       lang,
-      `当前由人工开通。发送邮件到 <a href="mailto:${SALES_EMAIL}">${SALES_EMAIL}</a>，说明产品名称与预计授权量；开通后会收到登录链接。`,
-      `Workspaces are provisioned manually for now. Email <a href="mailto:${SALES_EMAIL}">${SALES_EMAIL}</a> with your product name and expected volume; you will receive a sign-in link.`,
+      `工作空间由服务方开通。发送邮件到 <a href="mailto:${SALES_EMAIL}">${SALES_EMAIL}</a>，说明产品名称、所有者邮箱与预计授权量；开通后会收到工作空间地址与登录方式。已拿到地址的话，直接打开 <code>https://&lt;slug&gt;.keygate.unionuser.com/login</code> 登录即可，详见<a href="${url(lang, '/docs/workspaces/')}">工作空间与成员</a>。`,
+      `Workspaces are provisioned by the provider. Email <a href="mailto:${SALES_EMAIL}">${SALES_EMAIL}</a> with your product name, owner email and expected volume; you will receive the address and sign-in method. If you already have one, open <code>https://&lt;slug&gt;.keygate.unionuser.com/login</code> directly — see <a href="${url(lang, '/docs/workspaces/')}">Workspaces &amp; members</a>.`,
     )}</p>
     <h2>2. ${h(lang, '创建产品', 'Create a product')}</h2>
     <p>${h(
@@ -384,6 +387,186 @@ export function verifyToken(token) {
       description,
       body,
       active: '/docs/quickstart/',
+    }),
+  };
+}
+
+/* Workspaces */
+
+export function renderWorkspaces(lang) {
+  const title = h(lang, '工作空间与成员 · UnionUser 文档', 'Workspaces & members · UnionUser Docs');
+  const description = h(
+    lang,
+    '工作空间的开通方式，所有者、管理员与普通成员各自的操作步骤，以及常见问题。',
+    'How workspaces are provisioned, what owners, admins and members each do, and answers to common questions.',
+  );
+  const roles = [
+    [
+      h(lang, '所有者 owner', 'Owner'),
+      h(lang, '工作空间后台全部功能、设置与团队管理（邀请/移除成员）。每个工作空间至少保留一名所有者。', 'Every dashboard feature, settings and team management (invite/remove members). A workspace always keeps at least one owner.'),
+    ],
+    [
+      h(lang, '管理员 admin', 'Admin'),
+      h(lang, '工作空间后台全部功能：产品、套餐、许可证、发布、API Key、Webhook、审计与设置；不能管理团队成员。', 'Every dashboard feature: products, plans, licenses, releases, API keys, webhooks, audit and settings; cannot manage team members.'),
+    ],
+    [
+      h(lang, '成员 member', 'Member'),
+      h(lang, '客户门户：查看与认领许可证、管理设备与席位、下载更新、处理订阅与账单。', 'The customer portal: view and claim licenses, manage devices and seats, download updates, and handle subscription and billing.'),
+    ],
+  ];
+  const modules = [
+    ['/admin', h(lang, '概览：许可证、客户与设备统计。', 'Overview: license, customer and device stats.')],
+    ['/admin/products', h(lang, '产品：名称、标识符、许可证前缀与类型。前缀只影响之后签发的密钥。', 'Products: name, identifier, key prefix and type. The prefix applies only to keys issued afterwards.')],
+    ['/admin/plans', h(lang, '方案：授权模型、激活数、席位、签到间隔、宽限期与权益。', 'Plans: license model, activations, seats, check-in interval, grace period and entitlements.')],
+    ['/admin/licenses', h(lang, '许可证：签发、暂停/恢复、吊销、改有效期或席位、绑定账号、重发邮件、查看设备。', 'Licenses: issue, suspend/resume, revoke, change term or seats, bind an account, resend email and inspect devices.')],
+    ['/admin/releases', h(lang, '发布：上传安装包并生成 Sparkle / Velopack / Tauri 更新源。', 'Releases: upload builds and generate Sparkle / Velopack / Tauri feeds.')],
+    ['/admin/api-keys', h(lang, 'API Key：仅服务端使用，创建时显示一次。', 'API keys: server-side only, shown once at creation.')],
+    ['/admin/settings', h(lang, '设置：品牌、时区与语言、邮件、注册模式、团队管理。', 'Settings: branding, timezone and language, email, signup mode and team management.')],
+  ];
+  const faq = [
+    [
+      h(lang, '登录后“我的空间”为空', '“My spaces” is empty after signing in'),
+      h(lang, '你的邮箱还没有加入任何工作空间。联系所有者，用被邀请时的邮箱重新登录。', 'Your email is not a member of any workspace yet. Ask the owner and sign in with the invited address.'),
+    ],
+    [
+      h(lang, '登录提示 <code>not_allowed</code>', 'Sign-in returns <code>not_allowed</code>'),
+      h(lang, '该工作空间的注册模式为 <code>licensed_only</code>，而你的邮箱既无账号也无成员关系。请所有者先添加你。', 'The workspace uses <code>licensed_only</code> and your email has no account or membership. Ask the owner to add you first.'),
+    ],
+    [
+      h(lang, '登录提示 <code>email_unverified</code>', 'Sign-in returns <code>email_unverified</code>'),
+      h(lang, '使用 UnionUser 账号登录时邮箱未验证。改用邮箱验证码登录，或先在 UnionUser 账号中完成验证。', 'Your UnionUser account email is unverified. Use the email code instead, or verify the address first.'),
+    ],
+    [
+      h(lang, '登录提示 <code>tenant_suspended</code>', 'Sign-in returns <code>tenant_suspended</code>'),
+      h(lang, '工作空间已被服务方停用，请联系服务方恢复。', 'The workspace is suspended by the provider. Contact them to restore it.'),
+    ],
+    [
+      h(lang, '门户里看不到许可证', 'A license is missing from the portal'),
+      h(lang, '许可证的账单邮箱与你的登录邮箱不一致，或尚未绑定账号。让所有者绑定账号，或用密钥在门户里认领。', 'The license email differs from your sign-in email, or it is not bound to an account. Ask the owner to bind it, or claim it with the key.'),
+    ],
+    [
+      h(lang, '席位显示“已暂停”', 'A seat shows as paused'),
+      h(lang, '成员数超过席位上限，最后加入者暂停。请所有者扩容或移除不活跃成员。', 'The member count exceeds the seat limit, so the latest joiners pause. Add seats or remove inactive members.'),
+    ],
+  ];
+  const body = `
+    <p>${h(
+      lang,
+      '每个客户或团队拥有一个独立的工作空间，通过专属子域访问，数据、成员、品牌与 API Key 彼此隔离。成员账号是全局的，角色按工作空间分别计算：同一个邮箱可以在这里是管理员，在另一个工作空间只是成员。',
+      'Each customer or team gets its own workspace on a dedicated subdomain, with isolated data, members, branding and API keys. Accounts are global while roles are per workspace: the same email can be an admin here and a member elsewhere.',
+    )}</p>
+    <h2>${h(lang, '角色与权限', 'Roles')}</h2>
+    <div class="table-wrap"><table><thead><tr><th>${h(lang, '角色', 'Role')}</th><th>${h(
+      lang,
+      '能力',
+      'Capabilities',
+    )}</th></tr></thead><tbody>${roles
+      .map(([name, desc]) => `<tr><td><strong>${name}</strong></td><td>${desc}</td></tr>`)
+      .join('')}</tbody></table></div>
+    <h2>${h(lang, '如何获得工作空间', 'How to get a workspace')}</h2>
+    <p>${h(
+      lang,
+      `工作空间由服务方开通。<a href="mailto:${SALES_EMAIL}">${SALES_EMAIL}</a> 提供产品名称、所有者邮箱和预计授权量，开通后会收到：`,
+      `Workspaces are provisioned by the provider. Email <a href="mailto:${SALES_EMAIL}">${SALES_EMAIL}</a> with your product name, owner email and expected volume. You will receive:`,
+    )}</p>
+    ${checklist([
+      h(lang, '工作空间地址，形如 <code>https://&lt;slug&gt;.keygate.unionuser.com</code>。', 'A workspace address such as <code>https://&lt;slug&gt;.keygate.unionuser.com</code>.'),
+      h(lang, '所有者邮箱，即第一位管理员的登录邮箱。', 'The owner email, which is the first administrator’s sign-in address.'),
+      h(lang, '登录方式：邮箱验证码，或使用已有的 UnionUser 账号。', 'Sign-in method: email code, or an existing UnionUser account.'),
+    ])}
+    <div class="callout"><strong>${h(lang, '地址固定', 'Addresses are fixed')}</strong> ${h(
+      lang,
+      '工作空间标识（子域前缀）创建后不可修改；如需更换地址，请按迁移流程新建工作空间。',
+      'The workspace slug cannot be changed after creation. To move to a new address, follow the migration flow and create a new workspace.',
+    )}</div>
+    <h2>${h(lang, '登录', 'Signing in')}</h2>
+    <ol>
+      <li>${h(
+        lang,
+        '打开工作空间地址的登录页，例如 <code>https://&lt;slug&gt;.keygate.unionuser.com/login</code>。',
+        'Open the workspace login page, e.g. <code>https://&lt;slug&gt;.keygate.unionuser.com/login</code>.',
+      )}</li>
+      <li>${h(
+        lang,
+        '输入邮箱 → 发送登录验证码 → 填入 6 位验证码；或点“使用 UnionUser 账号登录”。',
+        'Enter your email → send a code → enter the 6-digit code; or choose “Sign in with UnionUser”.',
+      )}</li>
+      <li>${h(
+        lang,
+        '所有者与管理员进入后台 <code>/admin</code>，普通成员进入客户门户 <code>/portal</code>。',
+        'Owners and admins land in the dashboard at <code>/admin</code>; members land in the portal at <code>/portal</code>.',
+      )}</li>
+    </ol>
+    <p>${h(
+      lang,
+      '首次登录必须使用被邀请时的同一邮箱。若同时属于多个工作空间，登录 <code>https://platform.keygate.unionuser.com</code> 后从“我的空间”选择要打开的工作空间，或直接收藏各地址。',
+      'Use the same email you were invited with. If you belong to several workspaces, sign in at <code>https://platform.keygate.unionuser.com</code> and pick one under “My spaces”, or bookmark each address.',
+    )}</p>
+    <h2>${h(lang, '所有者与管理员：后台操作', 'Owners and admins: the dashboard')}</h2>
+    <div class="table-wrap"><table><thead><tr><th>${h(lang, '模块', 'Module')}</th><th>${h(
+      lang,
+      '用途',
+      'Purpose',
+    )}</th></tr></thead><tbody>${modules
+      .map(([path, desc]) => `<tr><td><code>${path}</code></td><td>${desc}</td></tr>`)
+      .join('')}</tbody></table></div>
+    <h3>${h(lang, '签发第一份许可证', 'Issue your first license')}</h3>
+    <ol>
+      <li>${h(lang, '<strong>产品 → 新建</strong>：填写名称、标识符与许可证前缀，选择产品类型。', '<strong>Products → New</strong>: name, identifier, key prefix and product type.')}</li>
+      <li>${h(lang, '<strong>方案 → 新建</strong>：选择产品，设置授权模型、最大激活数、签到间隔、宽限期与权益。', '<strong>Plans → New</strong>: pick the product and set the model, activations, check-in interval, grace period and entitlements.')}</li>
+      <li>${h(lang, '<strong>许可证 → 签发</strong>：选择产品与方案，填写客户邮箱、有效期（留空为永久）。', '<strong>Licenses → Issue</strong>: pick the product and plan, enter the customer email and a term (blank means perpetual).')}</li>
+      <li>${h(lang, '客户用该邮箱登录门户即可看到许可证；未绑定账号的授权也可用密钥认领。', 'The customer sees the license after signing in with that email; unbound licenses can also be claimed with the key.')}</li>
+      <li>${h(lang, '客户端按', 'The client follows the ')}<a href="${url(lang, '/docs/quickstart/')}">${h(lang, '快速开始', 'quickstart')}</a>${h(lang, '完成激活与离线验签。', ' to activate and verify offline.')}</li>
+    </ol>
+    <h3>${h(lang, '团队管理（仅所有者）', 'Team management (owner only)')}</h3>
+    <p>${h(
+      lang,
+      '设置 → 团队管理 → 输入同事邮箱并选择角色 → 邀请成员。系统会自动发出邀请邮件，链接指向本工作空间；对方用该邮箱登录后按角色进入后台或门户。所有者可移除成员，最后一个所有者不可被移除。要修改已有成员的角色，请联系服务方在控制台调整。',
+      'Settings → Team → enter a colleague’s email and pick a role → Invite. The invitation email links to this workspace; after signing in with that address they get the dashboard or portal for their role. Owners can remove members; the last owner cannot be removed. To change an existing member’s role, ask the provider to adjust it in the console.',
+    )}</p>
+    <h3>${h(lang, '安全与设置', 'Security and settings')}</h3>
+    <ul>
+      <li>${h(lang, '<strong>注册模式</strong>（设置 → 安全）：<code>open</code> 允许任意邮箱注册；<code>licensed_only</code> 只允许已有账号、成员或许可证的邮箱登录，面向已知客户名单时建议使用。', '<strong>Signup mode</strong> (Settings → Security): <code>open</code> lets any email register; <code>licensed_only</code> allows only existing accounts, members or license emails. Prefer it for a known customer list.')}</li>
+      <li>${h(lang, '<strong>API Key</strong> 绑定当前工作空间，只能在本空间域名下调用；仅在服务端保存，不要放进桌面客户端或前端代码。', '<strong>API keys</strong> belong to this workspace and only work on its host. Keep them server-side; never ship them in a desktop client or frontend.')}</li>
+      <li>${h(lang, '<strong>品牌</strong>（站点名称、Logo、品牌色）各工作空间独立，只影响本空间的登录页与门户。', '<strong>Branding</strong> (site name, logo, accent color) is per workspace and only affects this workspace’s login page and portal.')}</li>
+    </ul>
+    <h2>${h(lang, '普通成员：客户门户', 'Members: the customer portal')}</h2>
+    <p>${h(
+      lang,
+      '成员登录后进入 <code>/portal</code>，可以在门户里完成日常自助：',
+      'Members land at <code>/portal</code> and can self-serve:',
+    )}</p>
+    <ul>
+      <li>${h(lang, '<strong>我的许可证</strong>：查看已绑定账号的许可证、到期时间、剩余席位与设备数。', '<strong>My licenses</strong>: licenses bound to your account, their term, remaining seats and device counts.')}</li>
+      <li>${h(lang, '<strong>认领许可证</strong>：输入收到的密钥，把未绑定账号的许可证归到自己的账号。', '<strong>Claim a license</strong>: enter a key to attach an unbound license to your account.')}</li>
+      <li>${h(lang, '<strong>设备</strong>：查看并移除设备，释放激活名额。', '<strong>Devices</strong>: see and remove devices to free an activation slot.')}</li>
+      <li>${h(lang, '<strong>席位与成员</strong>：按席位销售的许可证可邀请同事加入（接受链接 7 天有效）。', '<strong>Seats and members</strong>: seat-based licenses can invite colleagues (the accept link lasts 7 days).')}</li>
+      <li>${h(lang, '<strong>下载与更新</strong>：在更新期内下载对应平台的安装包。', '<strong>Downloads and updates</strong>: platform builds while your update entitlement is active.')}</li>
+      <li>${h(lang, '<strong>订阅与账单</strong>：续费、升级、更新支付方式。', '<strong>Subscription and billing</strong>: renew, upgrade and update payment methods.')}</li>
+    </ul>
+    <h2>${h(lang, '常见问题', 'Common questions')}</h2>
+    <div class="table-wrap"><table><thead><tr><th>${h(lang, '现象', 'Symptom')}</th><th>${h(
+      lang,
+      '原因与处理',
+      'Cause and fix',
+    )}</th></tr></thead><tbody>${faq
+      .map(([q, a]) => `<tr><td>${q}</td><td>${a}</td></tr>`)
+      .join('')}</tbody></table></div>
+    <div class="callout"><strong>${h(lang, '需要协助', 'Need help')}</strong> ${h(
+      lang,
+      `开通、停用、更换所有者或迁移数据，请联系 <a href="mailto:${SALES_EMAIL}">${SALES_EMAIL}</a>。`,
+      `For provisioning, suspension, owner changes or data migration, contact <a href="mailto:${SALES_EMAIL}">${SALES_EMAIL}</a>.`,
+    )}</div>`;
+  return {
+    title,
+    description,
+    body: docsPage({
+      lang,
+      path: '/docs/workspaces/',
+      title: h(lang, '工作空间与成员', 'Workspaces & members'),
+      description,
+      body,
+      active: '/docs/workspaces/',
     }),
   };
 }
@@ -1244,6 +1427,7 @@ curl_close($ch);`,
 export const DOCS_RENDERERS = {
   '/docs/': renderDocsIndex,
   '/docs/quickstart/': renderQuickstart,
+  '/docs/workspaces/': renderWorkspaces,
   '/docs/concepts/': renderConcepts,
   '/docs/errors/': renderErrors,
   '/docs/api/': renderApi,
