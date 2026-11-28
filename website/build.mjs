@@ -112,14 +112,14 @@ function sitemap(routes) {
     <loc>${zh}</loc>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="${zh}" />
     <xhtml:link rel="alternate" hreflang="en" href="${en}" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="${zh}" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="${en}" />
     <priority>${priority.toFixed(1)}</priority>
   </url>
   <url>
     <loc>${en}</loc>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="${zh}" />
     <xhtml:link rel="alternate" hreflang="en" href="${en}" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="${zh}" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="${en}" />
     <priority>${priority.toFixed(1)}</priority>
   </url>`;
     })

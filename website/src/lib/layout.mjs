@@ -32,6 +32,76 @@ const NAV = [
 const isActive = (current, target) =>
   target === '/' ? current === '/' : current.startsWith(target);
 
+// Sent with every indexable page: picks the language by visitor region
+// (CN/TW/HK -> Chinese, everyone else -> English) unless the visitor
+// explicitly switched languages (uu_lang cookie).
+function renderGeoRedirect(lang) {
+  const current = lang === 'en' ? 'en' : 'zh';
+  return `<script>
+(function () {
+  try {
+    var lang = '${current}';
+    var path = location.pathname;
+    if (path.indexOf('/console') === 0 || path.indexOf('/assets/') === 0) return;
+    if (/bot|crawl|spider|slurp|bingpreview|lighthouse|facebookexternalhit/i.test(navigator.userAgent)) return;
+    var read = function (n) {
+      var m = document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)'));
+      return m ? decodeURIComponent(m[1]) : '';
+    };
+    var storeGet = function (k) {
+      try { return sessionStorage.getItem(k); } catch (e) { return null; }
+    };
+    var storeSet = function (k, v) {
+      try { sessionStorage.setItem(k, v); } catch (e) {}
+    };
+    var target = function (l) {
+      var isEn = path === '/en' || path.indexOf('/en/') === 0;
+      var bare = isEn ? (path.slice(3) || '/') : path;
+      var next = l === 'en' ? (bare === '/' ? '/en/' : '/en' + bare) : bare;
+      return next + location.search + location.hash;
+    };
+    var go = function (l) {
+      if (l === lang) return;
+      var next = target(l);
+      if (next !== location.pathname + location.search + location.hash) location.replace(next);
+    };
+    var pref = read('uu_lang');
+    if (pref === 'zh' || pref === 'en') { go(pref); return; }
+    var cached = storeGet('uu_geo_lang');
+    if (cached === 'zh' || cached === 'en') { go(cached); return; }
+    var inChina = { CN: 1, TW: 1, HK: 1, MO: 1 };
+    var done = false;
+    var decide = function (cc) {
+      if (done) return;
+      done = true;
+      var l;
+      if (cc) l = inChina[cc] ? 'zh' : 'en';
+      else l = /^zh/i.test(navigator.language || '') ? 'zh' : 'en';
+      storeSet('uu_geo_lang', l);
+      go(l);
+    };
+    var sources = [
+      ['https://ipwho.is/', function (d) { return d.country_code; }],
+      ['https://api.country.is/', function (d) { return d.country; }],
+      ['https://ipinfo.io/json', function (d) { return d.country; }]
+    ];
+    var timer = setTimeout(function () { decide(null); }, 1800);
+    sources.forEach(function (s) {
+      var init = { credentials: 'omit' };
+      try { init.signal = new AbortController().signal; } catch (e) {}
+      fetch(s[0], init)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          var cc = d && s[1](d);
+          if (cc) { clearTimeout(timer); decide(String(cc).toUpperCase()); }
+        })
+        .catch(function () {});
+    });
+  } catch (e) {}
+})();
+</script>`;
+}
+
 function renderNav(lang, path) {
   return NAV.map((item) => {
     const current = isActive(path, item.path);
@@ -72,8 +142,8 @@ function renderHeader(lang, path) {
     </nav>
     <div class="header-actions">
       <div class="lang-switch" role="group" aria-label="${t(lang, '语言', 'Language')}">
-        <a href="${url('zh', path)}"${lang === 'zh' ? ' aria-current="true"' : ''}>中文</a>
-        <a href="${url('en', path)}"${lang === 'en' ? ' aria-current="true"' : ''}>EN</a>
+        <a href="${url('zh', path)}" data-lang="zh"${lang === 'zh' ? ' aria-current="true"' : ''}>中文</a>
+        <a href="${url('en', path)}" data-lang="en"${lang === 'en' ? ' aria-current="true"' : ''}>EN</a>
       </div>
       <a class="nav-link login-link" href="${LOGIN_URL}">${t(lang, '登录', 'Sign in')}</a>
       <a class="btn btn-primary btn-sm" href="${url(lang, '/contact/?plan=trial')}">${t(
@@ -119,6 +189,10 @@ function renderFooter(lang) {
         ${link(url(lang, '/how-it-works/'), t(lang, '使用指南', 'How it works'))}
         ${link(url(lang, '/pricing/'), t(lang, '定价', 'Pricing'))}
         ${link(url(lang, '/compare/'), t(lang, '方案对比', 'Compare'))}
+        ${link(
+          url(lang, '/use-cases/desktop-app-licensing/'),
+          t(lang, '桌面软件授权', 'Desktop app licensing'),
+        )}
       </div>
       <div class="footer-col">
         <h4>${t(lang, '开发者', 'Developers')}</h4>
@@ -179,8 +253,9 @@ export function renderLayout({
   <link rel="canonical" href="${canonical}" />
   <link rel="alternate" hreflang="zh-CN" href="${zhUrl}" />
   <link rel="alternate" hreflang="en" href="${enUrl}" />
-  <link rel="alternate" hreflang="x-default" href="${zhUrl}" />
+  <link rel="alternate" hreflang="x-default" href="${enUrl}" />
   ${noindex ? '<meta name="robots" content="noindex" />' : ''}
+  ${noindex ? '' : renderGeoRedirect(lang)}
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="${siteName}" />
   <meta property="og:title" content="${esc(ogTitle)}" />

@@ -8,6 +8,17 @@
     });
   }
 
+  document.querySelectorAll('.lang-switch a[data-lang]').forEach((link) => {
+    link.addEventListener('click', () => {
+      const value = link.dataset.lang;
+      if (value !== 'zh' && value !== 'en') return;
+      document.cookie = `uu_lang=${value}; path=/; max-age=${60 * 60 * 24 * 365}; SameSite=Lax`;
+      try {
+        sessionStorage.setItem('uu_geo_lang', value);
+      } catch {}
+    });
+  });
+
   document.querySelectorAll('[data-billing]').forEach((group) => {
     const buttons = group.querySelectorAll('button[data-period]');
     const priceEls = document.querySelectorAll('[data-price-monthly]');
