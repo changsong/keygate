@@ -16,9 +16,9 @@ git pull --ff-only origin main || echo "[blog] git pull skipped"
 run_node() {
   sudo docker run --rm \
     --env-file "$ENV_FILE" \
-    -v "$ROOT/website:/app" \
-    -v "$DEPS_VOLUME:/app/node_modules" \
-    -w /app \
+    -v "$ROOT:/repo" \
+    -v "$DEPS_VOLUME:/repo/website/node_modules" \
+    -w /repo/website \
     "$IMAGE" \
     sh -c "$1"
 }
