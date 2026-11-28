@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # UnionUser daily blog job. Runs on the site server via crontab.
-# Suggested schedule: 17 1 * * *  (01:17 UTC = 09:17 Asia/Shanghai)
+# Suggested crontab (server timezone is Asia/Shanghai): 17 9 * * *
 # Env file must define DEEPSEEK_API_KEY and BAIDU_PUSH_URL (see README notes).
 set -euo pipefail
 
@@ -14,7 +14,7 @@ cd "$ROOT"
 git pull --ff-only origin main || echo "[blog] git pull skipped"
 
 run_node() {
-  docker run --rm \
+  sudo docker run --rm \
     --env-file "$ENV_FILE" \
     -v "$ROOT/website:/app" \
     -v "$DEPS_VOLUME:/app/node_modules" \
