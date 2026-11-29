@@ -1510,8 +1510,8 @@ export function renderDesktopAppLicensing(lang) {
       </div>
       <p class="pricing-note">${h(
         lang,
-        '设计伙伴：免费 3 个月 Pro，换一次真实反馈。',
-        'Design partners: three months of Pro free in exchange for honest feedback.',
+        '合作伙伴：免费 3 个月 Pro，换一次真实反馈。',
+        'Partners: three months of Pro free in exchange for honest feedback.',
       )}</p>
     </div>
   </section>
