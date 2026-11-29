@@ -19,6 +19,30 @@
     });
   });
 
+  document.querySelectorAll('[data-billing]').forEach((group) => {
+    const buttons = group.querySelectorAll('button[data-period]');
+    const priceEls = document.querySelectorAll('[data-price-monthly]');
+    const billedEls = document.querySelectorAll('[data-billed]');
+    const periodEls = document.querySelectorAll('[data-period-label]');
+
+    const apply = (period) => {
+      buttons.forEach((b) => b.classList.toggle('active', b.dataset.period === period));
+      priceEls.forEach((el) => {
+        el.textContent = period === 'yearly' ? el.dataset.priceYearly : el.dataset.priceMonthly;
+      });
+      billedEls.forEach((el) => {
+        el.textContent = period === 'yearly' ? el.dataset.billedYearly : el.dataset.billedMonthly;
+      });
+      periodEls.forEach((el) => {
+        el.textContent = period === 'yearly' ? el.dataset.periodYearly : el.dataset.periodMonthly;
+      });
+    };
+
+    buttons.forEach((button) => {
+      button.addEventListener('click', () => apply(button.dataset.period));
+    });
+  });
+
   document.querySelectorAll('.codeblock').forEach((block) => {
     const button = block.querySelector('.copy-btn');
     const code = block.querySelector('pre code') || block.querySelector('pre');

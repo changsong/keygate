@@ -16,9 +16,11 @@ const h = (lang, zh, en) => t(lang, zh, en);
 const contact = (lang, plan) => url(lang, `/contact/?plan=${plan}`);
 const docs = (lang, path = '/docs/') => url(lang, path);
 
-const planPrice = (plan, lang) => {
-  const amount = (lang === 'zh' ? plan.priceMonthlyCNY : plan.priceMonthly).toLocaleString('en-US');
-  const price = `${lang === 'zh' ? '¥' : '$'}${amount}`;
+const planPrice = (plan, lang, period = 'monthly') => {
+  const value = period === 'yearly'
+    ? (lang === 'zh' ? plan.priceYearlyCNY : plan.priceYearly)
+    : (lang === 'zh' ? plan.priceMonthlyCNY : plan.priceMonthly);
+  const price = `${lang === 'zh' ? '¥' : '$'}${value.toLocaleString('en-US')}`;
   if (!plan.from) return price;
   return lang === 'zh' ? `${price} 起` : `from ${price}`;
 };
@@ -492,8 +494,8 @@ export function renderHome(lang) {
       ${compactPlanCards(lang)}
       <p class="pricing-note">${h(
         lang,
-        '按活跃授权计费 · 按月付款 · 自托管商业授权单列。',
-        'Billed monthly on active licenses · self-hosted licenses quoted separately.',
+        '按活跃授权计费 · 月付或年付（送 2 个月）· 自托管商业授权单列。',
+        'Billed monthly or yearly (two months free) on active licenses · self-hosted licenses quoted separately.',
       )} <a href="${url(lang, '/pricing/')}">${h(lang, '查看完整定价', 'See full pricing')} →</a></p>
     </div>
   </section>
@@ -802,7 +804,7 @@ function featureMock(kind, lang) {
   }
   if (kind === 'billing') {
     return `<div class="mock"><div class="mock-head"><span>Stripe</span><span class="status-pill"><span class="dot"></span>paid</span></div><div class="mock-body">
-      <div class="mock-row"><span>Pro · ${h(lang, '月付', 'Monthly')}</span><span>${lang === 'zh' ? '¥249.00' : '$39.00'}</span></div>
+      <div class="mock-row"><span>Pro · ${h(lang, '月付', 'Monthly')}</span><span>${lang === 'zh' ? '¥199.00' : '$29.00'}</span></div>
       <div class="mock-row"><span>${h(lang, '按比例升级', 'Prorated upgrade')}</span><span>+$12.40</span></div>
       <div class="mock-row"><span>${h(lang, '退款', 'Refund')}</span><span class="status-pill gray"><span class="dot"></span>${h(lang, '已回滚', 'Rolled back')}</span></div>
       <div class="mock-row"><span>webhook + ${h(lang, '对账', 'reconcile')}</span><span class="status-pill"><span class="dot"></span>3/3</span></div>
@@ -1097,8 +1099,8 @@ export function renderPricing(lang) {
   const title = h(lang, '定价 · UnionUser', 'Pricing · UnionUser');
   const description = h(
     lang,
-    '按活跃授权计费，按月付款。Developer 免费，Pro ¥249/月起并提供 31 天试用，Business ¥799/月起，Enterprise 与自托管 ¥2,999/月起。',
-    'Billed monthly on active licenses. Developer is free, Pro starts at $39/mo with a 31-day trial, Business at $129/mo, Enterprise and self-hosted from $499/mo.',
+    '按活跃授权计费。Developer 免费，Pro ¥199/月起并提供 31 天试用，Business ¥699/月起，Enterprise 与自托管 ¥2,499/月起；年付送 2 个月。',
+    'Billed on active licenses. Developer is free, Pro starts at $29/mo with a 31-day trial, Business at $99/mo, Enterprise and self-hosted from $399/mo; annual billing includes two months free.',
   );
   const planDescriptions = {
     developer: h(lang, '个人项目、原型与开源工具', 'Personal projects, prototypes and open-source tools'),
@@ -1123,24 +1125,33 @@ export function renderPricing(lang) {
         '以活跃授权计费：过去 30 天内有激活或校验记录的授权。超出上限不中断服务，按增量计费。',
         'Billed on active licenses: keys with an activation or verification in the last 30 days. Exceeding the cap does not stop service; overage is metered.',
       )}</p>
+      <div class="billing-toggle" data-billing>
+        <button type="button" class="active" data-period="monthly">${h(lang, '月付', 'Monthly')}</button>
+        <button type="button" data-period="yearly">${h(lang, '年付', 'Yearly')} <span class="save">-17%</span></button>
+      </div>
     </div>
   </section>
   <section class="section">
     <div class="container">
       <div class="pricing-grid">
         ${PLANS.map((plan) => {
-          const billed = plan.priceMonthly === 0
+          const monthly = planPrice(plan, lang, 'monthly');
+          const yearly = planPrice(plan, lang, 'yearly');
+          const billedMonthly = plan.priceMonthly === 0
             ? h(lang, '永久免费', 'Free forever')
             : h(lang, '按月计费 · 可随时取消', 'Billed monthly · cancel anytime');
+          const billedYearly = plan.priceMonthly === 0
+            ? h(lang, '永久免费', 'Free forever')
+            : h(lang, `年付 ${yearly} · 送 2 个月`, `${yearly}/yr · two months free`);
           return `<article class="plan${plan.recommended ? ' recommended' : ''}">
             ${plan.recommended ? `<span class="plan-badge">${h(lang, '推荐', 'Popular')}</span>` : ''}
             <h3>${plan.name}</h3>
             <p class="plan-desc">${planDescriptions[plan.id]}</p>
             <div class="plan-price">
-              <span class="amount">${planPrice(plan, lang)}</span>
-              <span class="period">${h(lang, '/月', '/mo')}</span>
+              <span class="amount" data-price-monthly="${monthly}" data-price-yearly="${yearly}">${monthly}</span>
+              <span class="period" data-period-label data-period-monthly="${h(lang, '/月', '/mo')}" data-period-yearly="${h(lang, '/年', '/yr')}">${h(lang, '/月', '/mo')}</span>
             </div>
-            <div class="billed">${billed}</div>
+            <div class="billed" data-billed data-billed-monthly="${billedMonthly}" data-billed-yearly="${billedYearly}">${billedMonthly}</div>
             <div class="plan-cta">${button(contact(lang, plan.id), ctaLabel(plan), plan.recommended ? 'primary' : 'ghost')}</div>
             <ul>${planFeatureList(plan.id, lang)
               .map((item) => `<li>${icon('check', 16)}<span>${item}</span></li>`)
@@ -1150,8 +1161,8 @@ export function renderPricing(lang) {
       </div>
       <p class="pricing-note">${h(
         lang,
-        '价格按月计费。美元由 Stripe 收款；人民币为区域定价，国内付款方式请联系销售确认。超额按 $10（¥69）/ 每 1,000 活跃授权 / 月计。',
-        'Prices are billed monthly. USD is collected by Stripe; CNY is a regional price — contact sales for domestic payment options. Overage is $10 (¥69) per additional 1,000 active licenses per month.',
+        '按月或按年计费，年付为 10 个月价格（送 2 个月）。美元由 Stripe 收款；人民币为区域定价，国内付款方式请联系销售确认。超额按 $10（¥69）/ 每 1,000 活跃授权 / 月计。',
+        'Billed monthly or yearly; annual is priced at 10 months (two months free). USD is collected by Stripe; CNY is a regional price — contact sales for domestic payment options. Overage is $10 (¥69) per additional 1,000 active licenses per month.',
       )}</p>
     </div>
   </section>
@@ -1473,8 +1484,8 @@ export function renderDesktopAppLicensing(lang) {
       q: h(lang, '多少钱？', 'What does it cost?'),
       a: h(
         lang,
-        '免费档 1 个产品、100 份许可证；Pro 每月 ¥249，3 个产品、1,000 份许可证。合作伙伴可免费使用 3 个月 Pro。',
-        'Free tier: one product and 100 licenses. Pro is $39/month for three products and 1,000 licenses. Partners get three months of Pro free.',
+        '免费档 1 个产品、100 份许可证；Pro 每月 ¥199，3 个产品、1,000 份许可证。合作伙伴可免费使用 3 个月 Pro。',
+        'Free tier: one product and 100 licenses. Pro is $29/month for three products and 1,000 licenses. Partners get three months of Pro free.',
       ),
     },
   ];
@@ -1989,7 +2000,7 @@ export function renderLegal(lang, kind) {
     <h2>账号与安全</h2>
     <p>你需妥善保管账号与 API Key，并对工作区内发生的操作负责。发现异常应立即通知我们。</p>
     <h2>计费与退款</h2>
-    <p>按所选套餐与活跃授权按月计费。取消订阅后当期费用不退，服务在当前计费周期结束前仍可使用。超额按页面公布的价格计费。</p>
+    <p>按所选套餐与活跃授权计费。年付计划 14 天内可无理由退款；月付取消后当期不退。超额按页面公布的价格计费。</p>
     <h2>可接受使用</h2>
     <p>不得使用本服务从事违法活动、分发恶意软件或规避第三方授权。违反时我们可暂停服务。</p>
     <h2>责任限制</h2>
@@ -2003,7 +2014,7 @@ export function renderLegal(lang, kind) {
     <h2>Accounts and security</h2>
     <p>You are responsible for safeguarding accounts and API keys and for activity in your workspace. Notify us of suspected abuse.</p>
     <h2>Billing and refunds</h2>
-    <p>Billed monthly by plan and active licenses. Cancellations are not refunded for the current period; service remains available until the end of that period. Overage follows published prices.</p>
+    <p>Billed by plan and active licenses. Annual plans are refundable within 14 days; monthly plans are not refunded for the current period after cancellation. Overage follows published prices.</p>
     <h2>Acceptable use</h2>
     <p>Do not use the service for unlawful activity, malware distribution or circumventing third-party licensing. We may suspend service for violations.</p>
     <h2>Liability</h2>
