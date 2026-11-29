@@ -1373,7 +1373,7 @@ export function renderDesktopAppLicensing(lang) {
   );
   const description = h(
     lang,
-    '给付费桌面软件加授权：设备激活、离线 Ed25519 验签、席位、订阅与客户门户。免费档 1 个产品、100 份许可证，设计伙伴 3 个月 Pro。',
+    '给付费桌面软件加授权：设备激活、离线 Ed25519 验签、席位、订阅与客户门户。免费档 1 个产品、100 份许可证，合作伙伴 3 个月 Pro。',
     'Licensing for paid desktop apps: device activation, offline Ed25519 verification, seats, subscriptions and a customer portal. Free tier: one product, 100 licenses.',
   );
 
@@ -1477,8 +1477,8 @@ export function renderDesktopAppLicensing(lang) {
       q: h(lang, '多少钱？', 'What does it cost?'),
       a: h(
         lang,
-        '免费档 1 个产品、100 份许可证；Pro 每月 $29，3 个产品、1,000 份许可证。设计伙伴可免费使用 3 个月 Pro。',
-        'Free tier: one product and 100 licenses. Pro is $29/month for three products and 1,000 licenses. Design partners get three months of Pro free.',
+        '免费档 1 个产品、100 份许可证；Pro 每月 $29，3 个产品、1,000 份许可证。合作伙伴可免费使用 3 个月 Pro。',
+        'Free tier: one product and 100 licenses. Pro is $29/month for three products and 1,000 licenses. Partners get three months of Pro free.',
       ),
     },
   ];
