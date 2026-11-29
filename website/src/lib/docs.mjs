@@ -293,7 +293,7 @@ export function renderQuickstart(lang) {
       lang: 'json',
       copyLabel: h(lang, '复制', 'Copy'),
       code: `{
-  "name": "Pro Yearly",
+  "name": "Pro Monthly",
   "license_model": "subscription",
   "max_activations": 3,
   "grace_days": 7,

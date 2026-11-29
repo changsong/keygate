@@ -1531,39 +1531,6 @@ pre {
 }
 
 /* Pricing */
-.billing-toggle {
-  display: inline-flex;
-  background: var(--bg-soft-2);
-  border-radius: 999px;
-  padding: 4px;
-  gap: 4px;
-  margin-top: 18px;
-}
-
-.billing-toggle button {
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  padding: 7px 16px;
-  border-radius: 999px;
-  font: inherit;
-  font-size: 0.86rem;
-  font-weight: 640;
-  cursor: pointer;
-}
-
-.billing-toggle button.active {
-  background: #fff;
-  color: var(--ink);
-  box-shadow: var(--shadow-sm);
-}
-
-.billing-toggle .save {
-  color: #059669;
-  font-size: 0.76rem;
-  font-weight: 700;
-}
-
 .pricing-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
