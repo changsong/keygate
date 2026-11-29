@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import {
   SITE_URL,
   SITE_VERSION,
@@ -5,6 +7,14 @@ import {
   PORTAL_URL,
   SALES_EMAIL,
 } from '../config.mjs';
+
+const assetUrl = (name) => {
+  const hash = createHash('sha1')
+    .update(readFileSync(new URL(`../${name}`, import.meta.url)))
+    .digest('hex')
+    .slice(0, 8);
+  return `/assets/${name}?v=${hash}`;
+};
 
 export const t = (lang, zh, en) => (lang === 'en' ? en : zh);
 
@@ -274,8 +284,8 @@ export function renderLayout({
   <meta name="twitter:image" content="${SITE_URL}/assets/og.png" />
   <meta name="theme-color" content="#0b1220" />
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
-  <link rel="stylesheet" href="/assets/site.css" />
-  <script src="/assets/site.js" defer></script>
+  <link rel="stylesheet" href="${assetUrl('site.css')}" />
+  <script src="${assetUrl('site.js')}" defer></script>
   ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ''}
 </head>
 <body class="${bodyClass}">
