@@ -254,6 +254,11 @@ async function pexelsPhoto(topic) {
   return null;
 }
 
+// Openverse relevance is fuzzy: filter to images whose title/tags at least
+// mention something technical, so a CC0 painting never ends up as a hero.
+const TECH_HINTS =
+  /(comput|software|program|cod(e|ing)|develop|technolog|desktop|laptop|keyboard|server|\bdata\b|network|electron|circuit|office|workspace|screen|digital)/i;
+
 async function openversePhoto(topic) {
   const queries = [
     [...(topic.tags || []).slice(0, 2), 'software'].join(' '),
@@ -261,7 +266,7 @@ async function openversePhoto(topic) {
     'desktop computer',
   ];
   for (const query of [...new Set(queries)]) {
-    const url = `https://api.openverse.org/v1/images/?q=${encodeURIComponent(query)}&license=cc0,pdm&page_size=8&mature=false`;
+    const url = `https://api.openverse.org/v1/images/?q=${encodeURIComponent(query)}&license=cc0,pdm&page_size=20&mature=false`;
     const res = await fetch(url, {
       headers: { 'User-Agent': 'UnionUserBot/1.0 (+https://unionuser.com)' },
       signal: AbortSignal.timeout(PHOTO_TIMEOUT),
@@ -270,6 +275,8 @@ async function openversePhoto(topic) {
     const data = await res.json();
     for (const result of data.results || []) {
       if (!result?.url) continue;
+      const hints = [result.title, ...(Array.isArray(result.tags) ? result.tags.map((tag) => tag?.name || tag) : [])].join(' ');
+      if (!TECH_HINTS.test(hints)) continue;
       const width = Number(result.width || 0);
       const height = Number(result.height || 0);
       if (width < 1200 || height < 600) continue;
