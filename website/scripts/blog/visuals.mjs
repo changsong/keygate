@@ -3,6 +3,7 @@
 // otherwise from Openverse (CC0 / public domain only). Everything falls back
 // to a generated SVG, so the daily job never fails because a photo API is down.
 
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -228,10 +229,11 @@ async function downloadImage(url, headers = {}) {
   if (length && length > PHOTO_MAX_BYTES) return null;
   const buffer = Buffer.from(await res.arrayBuffer());
   if (buffer.length < 20_000 || buffer.length > PHOTO_MAX_BYTES) return null;
-  return { buffer, ext, type };
+  const hash = createHash('sha256').update(buffer).digest('hex');
+  return { buffer, ext, type, hash };
 }
 
-async function pexelsPhoto(topic) {
+async function pexelsPhoto(topic, excluded) {
   const key = process.env.PEXELS_API_KEY;
   if (!key) return null;
   const query = encodeURIComponent([...(topic.tags || []).slice(0, 2), 'technology'].join(' '));
@@ -244,7 +246,7 @@ async function pexelsPhoto(topic) {
   for (const photo of data.photos || []) {
     if (!photo?.src?.large2x) continue;
     const image = await downloadImage(photo.src.large2x);
-    if (image) {
+    if (image && !excluded.has(image.hash)) {
       return {
         ...image,
         credit: `Photo by ${photo.photographer || 'Pexels'} on Pexels`,
@@ -259,7 +261,7 @@ async function pexelsPhoto(topic) {
 const TECH_HINTS =
   /(comput|software|program|cod(e|ing)|develop|technolog|desktop|laptop|keyboard|server|\bdata\b|network|electron|circuit|office|workspace|screen|digital)/i;
 
-async function openversePhoto(topic) {
+async function openversePhoto(topic, excluded) {
   const queries = [
     [...(topic.tags || []).slice(0, 2), 'software'].join(' '),
     'software development',
@@ -283,7 +285,7 @@ async function openversePhoto(topic) {
       const ratio = width / height;
       if (ratio < 1.4 || ratio > 2.2) continue;
       const image = await downloadImage(result.url);
-      if (image) {
+      if (image && !excluded.has(image.hash)) {
         return {
           ...image,
           credit: `Photo: ${result.creator || 'Openverse'} · ${String(result.license || 'CC0').toUpperCase()}`,
@@ -294,15 +296,15 @@ async function openversePhoto(topic) {
   return null;
 }
 
-async function fetchStockPhoto(topic) {
+async function fetchStockPhoto(topic, excluded) {
   try {
-    const photo = await pexelsPhoto(topic);
+    const photo = await pexelsPhoto(topic, excluded);
     if (photo) return photo;
   } catch (error) {
     log(`pexels failed: ${error.message}`);
   }
   try {
-    return await openversePhoto(topic);
+    return await openversePhoto(topic, excluded);
   } catch (error) {
     log(`openverse failed: ${error.message}`);
     return null;
@@ -330,7 +332,7 @@ export function normalizeVideo(video) {
   return { provider, id, title };
 }
 
-export async function buildVisuals({ dir, slug, topic, zhDoc, enDoc }) {
+export async function buildVisuals({ dir, slug, topic, zhDoc, enDoc, excludeHashes = [] }) {
   fs.mkdirSync(dir, { recursive: true });
   cleanOldFiles(dir);
   const visual = { image: null, diagram: null };
@@ -350,7 +352,7 @@ export async function buildVisuals({ dir, slug, topic, zhDoc, enDoc }) {
   }
   if (diagram.zh || diagram.en) visual.diagram = diagram;
 
-  const photo = await fetchStockPhoto(topic);
+  const photo = await fetchStockPhoto(topic, new Set(excludeHashes));
   if (photo) {
     const file = `hero.${photo.ext}`;
     fs.writeFileSync(path.join(dir, file), photo.buffer);

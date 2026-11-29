@@ -7,6 +7,7 @@
 // A topic may pin a whitelisted video:
 //   "video": { "provider": "youtube"|"bilibili", "id": "...", "title": { "zh": "...", "en": "..." } }
 
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -45,6 +46,19 @@ function existingPosts() {
     }
   }
   return posts;
+}
+
+function usedHeroHashes(exceptSlug) {
+  const hashes = [];
+  if (!fs.existsSync(CONTENT)) return hashes;
+  for (const entry of fs.readdirSync(CONTENT, { withFileTypes: true })) {
+    if (!entry.isDirectory() || entry.name === exceptSlug) continue;
+    for (const name of fs.readdirSync(path.join(CONTENT, entry.name))) {
+      if (!/^hero\.(jpe?g|png|webp)$/i.test(name)) continue;
+      hashes.push(createHash('sha256').update(fs.readFileSync(path.join(CONTENT, entry.name, name))).digest('hex'));
+    }
+  }
+  return hashes;
 }
 
 function pickTopic(posts) {
@@ -326,7 +340,14 @@ async function main() {
   const dir = path.join(CONTENT, topic.slug);
   fs.mkdirSync(dir, { recursive: true });
   try {
-    const visual = await buildVisuals({ dir, slug: topic.slug, topic, zhDoc, enDoc });
+    const visual = await buildVisuals({
+      dir,
+      slug: topic.slug,
+      topic,
+      zhDoc,
+      enDoc,
+      excludeHashes: usedHeroHashes(topic.slug),
+    });
     if (visual.image) meta.image = visual.image;
     if (visual.diagram) meta.diagram = visual.diagram;
   } catch (error) {
