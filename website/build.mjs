@@ -16,6 +16,9 @@ import {
   renderLegal,
   render404,
   renderDesktopAppLicensing,
+  renderMigrate,
+  renderKeygenAlternative,
+  renderStatus,
 } from './src/lib/pages.mjs';
 import { DOCS_RENDERERS } from './src/lib/docs.mjs';
 import { loadPosts, renderBlogIndex, renderPost, renderFeed } from './src/lib/blog.mjs';
@@ -32,6 +35,9 @@ const MARKETING_ROUTES = {
   '/how-it-works/': renderHowItWorks,
   '/pricing/': renderPricing,
   '/compare/': renderCompare,
+  '/alternatives/keygen/': renderKeygenAlternative,
+  '/migrate/': renderMigrate,
+  '/status/': renderStatus,
   '/use-cases/desktop-app-licensing/': renderDesktopAppLicensing,
   '/faq/': renderFaq,
   '/contact/': renderContact,
@@ -48,6 +54,9 @@ const PRIORITY = {
   '/docs/': 0.8,
   '/docs/quickstart/': 0.8,
   '/use-cases/desktop-app-licensing/': 0.8,
+  '/migrate/': 0.7,
+  '/alternatives/keygen/': 0.7,
+  '/status/': 0.3,
 };
 
 function writePage(route, html, lang) {
@@ -151,7 +160,7 @@ function main() {
 
   const posts = loadPosts();
   const routes = [...Object.keys(MARKETING_ROUTES), ...Object.keys(DOCS_RENDERERS)].map(
-    (route) => ({ route }),
+    (route) => ({ route, priority: PRIORITY[route] ?? 0.6 }),
   );
   routes.push({ route: '/blog/', priority: 0.7, lastmod: posts[0] && posts[0].date });
   for (const post of posts) {
@@ -224,7 +233,7 @@ function main() {
   fs.writeFileSync(
     path.join(siteDir, 'llms.txt'),
     `# UnionUser\n\n> Licensing infrastructure for desktop software. Built on the Keygate engine.\n\n`
-      + `- Website: ${SITE_URL}\n- Desktop app licensing: ${SITE_URL}/use-cases/desktop-app-licensing/\n- Docs: ${SITE_URL}/docs/\n- Blog: ${SITE_URL}/blog/\n- Blog RSS: ${SITE_URL}/blog/feed.xml\n- API reference: ${SITE_URL}/docs/api/\n- OpenAPI: ${SITE_URL}/openapi.yaml\n- Pricing: ${SITE_URL}/pricing/\n- Contact: ${SITE_URL}/contact/\n`,
+      + `- Website: ${SITE_URL}\n- Desktop app licensing: ${SITE_URL}/use-cases/desktop-app-licensing/\n- Docs: ${SITE_URL}/docs/\n- Blog: ${SITE_URL}/blog/\n- Blog RSS: ${SITE_URL}/blog/feed.xml\n- API reference: ${SITE_URL}/docs/api/\n- OpenAPI: ${SITE_URL}/openapi.yaml\n- Pricing: ${SITE_URL}/pricing/\n- Migration: ${SITE_URL}/migrate/\n- Keygen alternative: ${SITE_URL}/alternatives/keygen/\n- Service status: ${SITE_URL}/status/\n- Contact: ${SITE_URL}/contact/\n`,
     'utf8',
   );
 

@@ -10,6 +10,17 @@ export const DOCS_OPENAPI_URL = `${SITE_URL}/openapi.yaml`;
 export const PUBKEY_HEX =
   'bf17435ee7b937b3592808941683c21d37c4e124d95d4e8fdd86fe775dd23b11';
 
+export const LIFETIME = {
+  id: 'lifetime',
+  name: 'Pro Lifetime',
+  price: 499,
+  priceCNY: 3599,
+  products: '3',
+  licenses: '1,000',
+  updatesMonths: 12,
+  refundDays: 14,
+};
+
 export const PLANS = [
   {
     id: 'developer',

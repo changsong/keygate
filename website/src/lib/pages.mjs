@@ -1,4 +1,4 @@
-import { PLANS, SITE_URL, SALES_EMAIL, PORTAL_URL } from '../config.mjs';
+import { PLANS, LIFETIME, SITE_URL, SALES_EMAIL, PORTAL_URL } from '../config.mjs';
 import { t, url, esc, LOGIN_URL } from './layout.mjs';
 import {
   icon,
@@ -1099,8 +1099,8 @@ export function renderPricing(lang) {
   const title = h(lang, '定价 · UnionUser', 'Pricing · UnionUser');
   const description = h(
     lang,
-    '按活跃授权计费。Developer 免费，Pro ¥199/月起并提供 31 天试用，Business ¥699/月起，Enterprise 与自托管 ¥2,499/月起；年付送 2 个月。',
-    'Billed on active licenses. Developer is free, Pro starts at $29/mo with a 31-day trial, Business at $99/mo, Enterprise and self-hosted from $399/mo; annual billing includes two months free.',
+    '按活跃授权计费。Developer 免费，Pro ¥199/月起并提供 31 天试用，Business ¥699/月起，Enterprise 与自托管 ¥2,499/月起；年付送 2 个月，另有 ¥3,599 买断版与免费迁移。',
+    'Billed on active licenses. Developer is free, Pro starts at $29/mo with a 31-day trial, Business at $99/mo, Enterprise and self-hosted from $399/mo; annual includes two months free, plus a $499 lifetime option and free migration.',
   );
   const planDescriptions = {
     developer: h(lang, '个人项目、原型与开源工具', 'Personal projects, prototypes and open-source tools'),
@@ -1164,6 +1164,28 @@ export function renderPricing(lang) {
         '按月或按年计费，年付为 10 个月价格（送 2 个月）。美元由 Stripe 收款；人民币为区域定价，国内付款方式请联系销售确认。超额按 $10（¥69）/ 每 1,000 活跃授权 / 月计。',
         'Billed monthly or yearly; annual is priced at 10 months (two months free). USD is collected by Stripe; CNY is a regional price — contact sales for domestic payment options. Overage is $10 (¥69) per additional 1,000 active licenses per month.',
       )}</p>
+      <div class="assurance-grid">
+        <div class="assurance"><strong>${h(lang, '年付 30 天无理由退款', '30-day annual refund')}</strong>${h(
+          lang,
+          '年付 30 天内可全额退款，信用卡原路退回；月付取消后当期不退。',
+          'Full refund within 30 days on annual plans. Monthly plans are not refunded for the current period after cancellation.',
+        )}</div>
+        <div class="assurance"><strong>${h(lang, '续费价锁定 24 个月', '24-month renewal lock')}</strong>${h(
+          lang,
+          '年付续费价自首次购买起锁定 24 个月；公开涨价只对新单生效，并提前 30 天通知。',
+          'Annual customers keep their renewal price for 24 months. List price increases apply to new orders only, with 30 days notice.',
+        )}</div>
+        <div class="assurance"><strong>${h(lang, '公开 99.9% 可用性目标', '99.9% uptime target')}</strong>${h(
+          lang,
+          '所有付费档公开这一目标，Business 及以上含 SLA 服务抵扣；实时状态见',
+          'Published for every paid plan; Business and above include SLA service credits. Live status:',
+        )} <a href="${url(lang, '/status/')}">${h(lang, '服务状态', 'status page')}</a>。</div>
+        <div class="assurance"><strong>${h(lang, '活跃按 30 天计算', '30-day activity window')}</strong>${h(
+          lang,
+          '过去 30 天内有激活或校验才计费。Keygen 公开定价按 90 天活跃统计（2026-11），闲置授权在我们这里更快停止计费。',
+          'Only licenses that activated or checked in within 30 days are billed. Keygen counts 90-day activity (Nov 2026), so dormant licenses stop billing sooner here.',
+        )}</div>
+      </div>
     </div>
   </section>
   <section class="section section-soft">
@@ -1213,6 +1235,43 @@ export function renderPricing(lang) {
     </div>
   </section>
   <section class="section">
+    <div class="container">
+      ${sectionHead({
+        eyebrow: h(lang, '买断与迁移', 'Buyout & migration'),
+        title: h(lang, '不想月付，或正在用别的平台？', 'Prefer to pay once, or already on another platform?'),
+        center: true,
+      })}
+      <div class="offer-grid">
+        <article class="offer">
+          <div class="eyebrow">${h(lang, '买断', 'One-time')}</div>
+          <h3>${LIFETIME.name}</h3>
+          <div class="offer-price">${lang === 'zh' ? `¥${LIFETIME.priceCNY.toLocaleString('en-US')}` : `$${LIFETIME.price.toLocaleString('en-US')}`} <span>${h(lang, '一次性', 'one-time')}</span></div>
+          <p class="offer-sub">${h(lang, '含 12 个月更新与支持，之后继续以当期版本运行。', 'Includes 12 months of updates and support; keeps running on the current version after that.')}</p>
+          <ul>
+            <li>${icon('check', 16)}<span>${h(lang, '3 个产品 · 1,000 份活跃授权', '3 products · 1,000 active licenses')}</span></li>
+            <li>${icon('check', 16)}<span>${h(lang, '离线验签、客户门户与更新发布源', 'Offline verification, customer portal and update feeds')}</span></li>
+            <li>${icon('check', 16)}<span>${h(lang, '12 个月内含全部功能更新；之后更新可选', '12 months of feature updates; further updates optional')}</span></li>
+            <li>${icon('check', 16)}<span>${h(lang, '14 天内无理由退款', '14-day no-questions refund')}</span></li>
+          </ul>
+          ${button(contact(lang, 'lifetime'), h(lang, '咨询买断', 'Ask about lifetime'), 'primary')}
+        </article>
+        <article class="offer">
+          <div class="eyebrow">${h(lang, '迁移', 'Migration')}</div>
+          <h3>${h(lang, '从 Keygen / Cryptlex / 自研系统迁过来', 'Move from Keygen, Cryptlex or an in-house system')}</h3>
+          <div class="offer-price">${h(lang, '免费', 'Free')}</div>
+          <p class="offer-sub">${h(lang, '免迁移费，另送 3 个月 Pro 与首年 8 折。', 'No migration fee, plus three months of Pro and 20% off your first year.')}</p>
+          <ul>
+            <li>${icon('check', 16)}<span>${h(lang, '导入客户、套餐、到期时间与设备名额', 'Import customers, plans, expiry and device slots')}</span></li>
+            <li>${icon('check', 16)}<span>${h(lang, '沙箱试导入，确认后再切换', 'Dry run in a sandbox before you switch')}</span></li>
+            <li>${icon('check', 16)}<span>${h(lang, '新旧系统并行 30 天，随时可回退', 'Run both systems for 30 days with a rollback path')}</span></li>
+            <li>${icon('check', 16)}<span>${h(lang, '旧授权码重新签发并映射到原客户记录', 'Old keys reissued and mapped to existing customer records')}</span></li>
+          </ul>
+          ${button(url(lang, '/migrate/'), h(lang, '查看迁移方案', 'See the migration plan'), 'ghost')}
+        </article>
+      </div>
+    </div>
+  </section>
+  <section class="section section-soft">
     <div class="container">
       ${sectionHead({
         eyebrow: 'FAQ',
@@ -1272,11 +1331,35 @@ function pricingFaq(lang) {
       ),
     },
     {
-      q: h(lang, '能从自研系统迁移吗？', 'Can we migrate from an in-house system?'),
+      q: h(lang, '能从 Keygen / Cryptlex 或自研系统迁移吗？', 'Can we migrate from Keygen, Cryptlex or an in-house system?'),
       a: h(
         lang,
-        '可以。支持批量导入授权与客户，保留原授权码或重新签发；Business 及以上提供迁移协助。',
-        'Yes. Licenses and customers can be imported in bulk, keeping existing keys or reissuing them. Business and above include migration help.',
+        '可以。导入客户、套餐、到期与设备名额；免迁移费，另送 3 个月 Pro 与首年 8 折。旧授权码会重新签发并映射到原客户记录，客户端需换公钥并重新激活一次。详见迁移页面。',
+        'Yes. We import customers, plans, expiry and device slots with no migration fee, plus three months of Pro and 20% off your first year. Old keys are reissued and mapped to existing customer records; clients switch public keys and re-activate once. See the migration page.',
+      ),
+    },
+    {
+      q: h(lang, '买断和订阅有什么区别？', 'How is the lifetime option different from a subscription?'),
+      a: h(
+        lang,
+        '买断一次性付费，含 3 个产品、1,000 份活跃授权与 12 个月更新支持；12 个月后不续费也能继续用当期版本。订阅按月或按年持续获得更新与支持，可随时取消。买断 14 天内可无理由退款。',
+        'Lifetime is a one-time payment for 3 products, 1,000 active licenses and 12 months of updates and support. After 12 months it keeps running on the current version without further payments. A subscription keeps updates and support coming monthly or yearly and can be cancelled anytime. Lifetime is refundable within 14 days.',
+      ),
+    },
+    {
+      q: h(lang, '年付可以退款吗？续费会涨价吗？', 'Can we refund an annual plan? Will renewals go up?'),
+      a: h(
+        lang,
+        '年付 30 天内可无理由全额退款。续费价自首次购买起锁定 24 个月；公开涨价只对新订单生效，并提前 30 天通知。月付取消后当期不退。',
+        'Annual plans are fully refundable within 30 days. Renewal pricing is locked for 24 months from your first purchase; list price increases apply to new orders only, with 30 days notice. Monthly plans are not refunded for the current period after cancellation.',
+      ),
+    },
+    {
+      q: h(lang, '99.9% 可用性怎么算？', 'How does the 99.9% uptime target work?'),
+      a: h(
+        lang,
+        '按授权 API 与数据库的月度可用性计算，所有付费档公开该目标；Business 及以上提供 SLA 服务抵扣。实时状态在状态页公开。客户自有环境、Stripe 与对象存储等第三方故障不计入。',
+        'Measured monthly on the licensing API and database, and published for every paid plan. Business and above include SLA service credits. Live status is public. Third-party outages (Stripe, object storage, your own environment) are excluded.',
       ),
     },
     {
@@ -1344,9 +1427,13 @@ export function renderCompare(lang) {
       </div>
       <p class="pricing-note">${h(
         lang,
-        '对比基于各产品公开资料（2026-11），仅作方向性参考；具体能力、价格与合规条款以各家官网为准。',
-        'Based on public information as of Nov 2026. For directional comparison only — confirm features, pricing and terms with each vendor.',
+        '对比基于各产品公开资料（2026-11），仅作方向性参考；具体能力、价格与合规条款以各家官网为准。计费口径：UnionUser 按过去 30 天活跃统计，Keygen 公开定价按 90 天活跃统计，同等活跃规模下我们通常更便宜。',
+        'Based on public information as of Nov 2026. For directional comparison only — confirm features, pricing and terms with each vendor. Billing window: UnionUser counts 30-day activity; Keygen’s public pricing counts 90-day activity, so the same active user base usually costs less here.',
       )}</p>
+      <div class="hero-actions" style="justify-content:center;margin-top:22px">
+        ${button(url(lang, '/alternatives/keygen/'), h(lang, '从 Keygen 迁移过来', 'Switching from Keygen?'), 'primary')}
+        ${button(url(lang, '/migrate/'), h(lang, '查看迁移方案', 'See the migration plan'), 'ghost')}
+      </div>
     </div>
   </section>
   <section class="section section-soft">
@@ -1365,6 +1452,395 @@ export function renderCompare(lang) {
         ${button(contact(lang, 'demo'), h(lang, '聊聊你的场景', 'Discuss your scenario'), 'primary')}
         ${button(url(lang, '/pricing/'), h(lang, '查看定价', 'See pricing'), 'ghost')}
       </div>
+    </div>
+  </section>`;
+  return { title, description, body };
+}
+
+/* Migration */
+
+export function renderMigrate(lang) {
+  const title = h(
+    lang,
+    '迁移到 UnionUser · 免费迁移 + 3 个月 Pro + 首年 8 折',
+    'Migrate to UnionUser · free migration + 3 months of Pro',
+  );
+  const description = h(
+    lang,
+    '从 Keygen、Cryptlex、LicenseSpring 或自研授权系统迁移到 UnionUser：免迁移费，送 3 个月 Pro 与首年 8 折；客户、套餐、到期与设备名额一起迁过来。',
+    'Move from Keygen, Cryptlex, LicenseSpring or an in-house system: no migration fee, three months of Pro and 20% off year one. Customers, plans, expiry and device slots come along.',
+  );
+  const offers = [
+    {
+      title: h(lang, '免迁移费', 'No migration fee'),
+      desc: h(lang, '我们负责导数据、沙箱试跑和切换清单，不收迁移费。', 'We handle the export, sandbox dry run and cutover checklist. No migration fee.'),
+    },
+    {
+      title: h(lang, '送 3 个月 Pro', '3 months of Pro'),
+      desc: h(lang, '迁移期间免费用全功能 Pro，不用绑卡。', 'Full Pro features during the move, no card required.'),
+    },
+    {
+      title: h(lang, '首年 8 折', '20% off year one'),
+      desc: h(lang, '切换完成后首年年付享 8 折，之后按公开价续费。', '20% off your first annual term after cutover; renew at list price afterwards.'),
+    },
+  ];
+  const carried = [
+    h(lang, '客户与邮箱', 'Customers and emails'),
+    h(lang, '套餐、周期与到期时间', 'Plans, intervals and expiry'),
+    h(lang, '授权数量与设备名额', 'License counts and device slots'),
+    h(lang, '权益（布尔 / 数值 / 配额）', 'Entitlements (boolean / numeric / quota)'),
+    h(lang, 'Webhook 端点与事件', 'Webhook endpoints and events'),
+    h(lang, '历史激活记录（作为备注保留）', 'Historical activation records (kept as notes)'),
+  ];
+  const changes = [
+    h(lang, '客户端换公钥，需一次发版', 'Client switches public key — one release'),
+    h(lang, '设备重新激活一次', 'Devices re-activate once'),
+    h(lang, '下载与更新源地址切换', 'Download and update feed URLs move'),
+    h(lang, '旧授权码重新签发，映射到原客户记录', 'Old keys reissued and mapped to existing customers'),
+    h(
+      lang,
+      '支付订阅不自动搬迁：可在旧平台用到期末，或在新平台重建',
+      'Payment subscriptions do not move: stay on the old platform until term end, or rebuild them here',
+    ),
+    h(
+      lang,
+      '离线证书由各平台私钥签名，无法跨平台复用',
+      'Offline certificates are signed by each vendor’s key and cannot be reused',
+    ),
+  ];
+  const processSteps = [
+    {
+      title: h(lang, '30 分钟摸底', '30-minute review'),
+      desc: h(lang, '看现状、授权模型、客户端发版能力和切换窗口。', 'Current setup, licensing model, release capability and cutover window.'),
+    },
+    {
+      title: h(lang, '导出数据', 'Export data'),
+      desc: h(lang, '按模板导出客户、授权、到期与设备；敏感字段可先脱敏。', 'Export customers, licenses, expiry and devices to a template; sensitive fields can be masked.'),
+    },
+    {
+      title: h(lang, '沙箱试导入', 'Sandbox dry run'),
+      desc: h(lang, '在测试工作区导入并核对数量、到期与名额。', 'Import into a test workspace and reconcile counts, expiry and device slots.'),
+    },
+    {
+      title: h(lang, '灰度切换', 'Staged cutover'),
+      desc: h(lang, '新客户端先小范围上线，新旧系统并行 30 天，随时可回退。', 'Ship to a small cohort first; run both systems for 30 days with a rollback path.'),
+    },
+    {
+      title: h(lang, '下线旧系统', 'Retire the old system'),
+      desc: h(lang, '确认活跃授权迁移完毕后，再取消旧订阅。', 'Cancel the old subscription only after active licenses are confirmed migrated.'),
+    },
+  ];
+  const body = `
+  <section class="docs-hero">
+    <div class="container">
+      <div class="breadcrumbs"><a href="${url(lang, '/')}">${h(lang, '首页', 'Home')}</a><span>/</span><span>${h(lang, '迁移', 'Migration')}</span></div>
+      <h1>${h(lang, '换授权平台，不该让客户停服', 'Switching licensing platforms should not interrupt your customers')}</h1>
+      <p>${h(
+        lang,
+        '从 Keygen、Cryptlex、LicenseSpring 或自研系统迁到 UnionUser：客户、套餐、到期和设备名额一起搬过来，客户端只需换一次公钥。',
+        'Move from Keygen, Cryptlex, LicenseSpring or an in-house system. Customers, plans, expiry and device slots come along; clients only need one public-key change.',
+      )}</p>
+      <div class="hero-actions">
+        ${button(contact(lang, 'migration'), h(lang, '预约迁移评估', 'Book a migration review'), 'primary')}
+        ${button(url(lang, '/alternatives/keygen/'), h(lang, '查看 Keygen 对比', 'Compare with Keygen'), 'ghost')}
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <div class="grid grid-3">
+        ${offers
+          .map(
+            (offer, i) => `<article class="card">
+          <span class="icon-box${i % 3 === 1 ? ' mint' : ''}">${icon(i === 0 ? 'refresh' : i === 1 ? 'spark' : 'card')}</span>
+          <h3>${offer.title}</h3>
+          <p>${offer.desc}</p>
+        </article>`,
+          )
+          .join('')}
+      </div>
+    </div>
+  </section>
+  <section class="section section-soft">
+    <div class="container">
+      ${sectionHead({
+        eyebrow: h(lang, '范围', 'Scope'),
+        title: h(lang, '迁什么，哪些需要改', 'What moves, what needs a change'),
+        sub: h(
+          lang,
+          '没有迁移是完全无感的。提前说清楚要动的地方，比事后救火便宜。',
+          'No migration is completely invisible. Being clear about the changes up front is cheaper than firefighting later.',
+        ),
+        center: true,
+      })}
+      <div class="grid grid-2">
+        <article class="card">
+          <span class="icon-box">${icon('download')}</span>
+          <h3>${h(lang, '原样迁过来', 'Carried over')}</h3>
+          ${checklist(carried)}
+        </article>
+        <article class="card">
+          <span class="icon-box mint">${icon('terminal')}</span>
+          <h3>${h(lang, '需要你配合', 'Needs your side')}</h3>
+          ${checklist(changes)}
+        </article>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container" style="max-width:900px">
+      ${sectionHead({
+        eyebrow: h(lang, '流程', 'Process'),
+        title: h(lang, '五步切换，先并行再下线', 'Five steps, run in parallel before you switch off'),
+        center: true,
+      })}
+      <div class="steps">
+        ${processSteps
+          .map(
+            (step, i) => `<div class="step">
+          <span class="step-num">${i + 1}</span>
+          <h3>${step.title}</h3>
+          <p>${step.desc}</p>
+        </div>`,
+          )
+          .join('')}
+      </div>
+      <div class="callout warn">
+        <strong>${h(lang, '说清楚一个限制：', 'One honest limit: ')}</strong>${h(
+          lang,
+          'Keygen 等平台的离线证书由各自私钥签名，任何平台都无法复用；客户端必须换公钥并重新激活一次。我们把影响控制在“一次发版 + 一次激活”，并在切换前给出回退方案。',
+          'offline certificates are signed by the vendor’s private key and cannot be reused by any other platform. Clients must switch public keys and re-activate once. We contain this to one release and one activation, with a rollback plan agreed before cutover.',
+        )}
+      </div>
+    </div>
+  </section>
+  <section class="section section-soft">
+    <div class="container">
+      ${ctaBand(lang, {
+        title: h(lang, '先把数据导进来看看', 'Start with a dry run'),
+        sub: h(
+          lang,
+          '给我们一份脱敏导出，我们在沙箱里跑一遍，再决定是否切换。',
+          'Send a masked export; we run it in a sandbox before you decide to switch.',
+        ),
+        primaryLabel: h(lang, '预约迁移评估', 'Book a migration review'),
+        primaryHref: contact(lang, 'migration'),
+        secondaryLabel: h(lang, '查看定价', 'See pricing'),
+        secondaryHref: url(lang, '/pricing/'),
+      })}
+    </div>
+  </section>`;
+  return { title, description, body };
+}
+
+/* Keygen alternative */
+
+export function renderKeygenAlternative(lang) {
+  const title = h(lang, 'Keygen 替代方案 · UnionUser', 'Keygen alternative · UnionUser');
+  const description = h(
+    lang,
+    'Keygen 起步 $99/月、按 90 天活跃计费；UnionUser Pro $29/月起、按 30 天活跃计费。免费迁移、送 3 个月 Pro、首年 8 折。',
+    'Keygen starts at $99/mo and counts 90-day activity; UnionUser Pro starts at $29/mo and counts 30-day activity. Free migration, three months of Pro and 20% off year one.',
+  );
+  const rows = [
+    [
+      h(lang, '入门付费档', 'Entry paid plan'),
+      h(lang, 'Keygen<br><strong>$99/月</strong>（Standard 1）', 'Keygen<br><strong>$99/mo</strong> (Standard 1)'),
+      h(lang, 'UnionUser<br><strong>$29/月</strong>（Pro）', 'UnionUser<br><strong>$29/mo</strong> (Pro)'),
+    ],
+    [h(lang, '同样的 1,000 份活跃授权', 'Same 1,000 active licenses'), h(lang, '$99/月', '$99/mo'), h(lang, '$29/月', '$29/mo')],
+    [h(lang, '年付', 'Annual'), h(lang, '$990（约 8 折）', '$990 (~20% off)'), h(lang, '$290（送 2 个月）', '$290 (two months free)')],
+    [h(lang, '折算年成本', 'Yearly cost'), '$990', '$290'],
+    [h(lang, '活跃统计窗口', 'Activity window'), h(lang, '90 天', '90 days'), h(lang, '30 天', '30 days')],
+    [h(lang, '入门档产品数', 'Products on entry plan'), '5', '3'],
+    [h(lang, '免费档', 'Free tier'), h(lang, '100 ALU / 10 releases', '100 ALU / 10 releases'), h(lang, '1 个产品、100 份授权', '1 product, 100 licenses')],
+    [h(lang, '离线验签', 'Offline verification'), '✓', '✓'],
+    [h(lang, '客户门户', 'Customer portal'), '✓', '✓'],
+    [h(lang, '更新发布源', 'Update feeds'), h(lang, '有限', 'Limited'), h(lang, 'Sparkle / Velopack / Tauri', 'Sparkle / Velopack / Tauri')],
+    [h(lang, '自托管', 'Self-hosted'), h(lang, 'CE 免费 / EE 付费', 'CE free / EE paid'), h(lang, 'Enterprise 商业授权', 'Enterprise license')],
+    [h(lang, '中文界面与支持', 'Chinese UI & support'), h(lang, '有限', 'Limited'), h(lang, '内建', 'Built in')],
+    [h(lang, '迁移方案', 'Migration offer'), '—', h(lang, '免费 + 3 个月 Pro + 首年 8 折', 'Free + 3 months Pro + 20% off')],
+  ];
+  const body = `
+  <section class="docs-hero">
+    <div class="container">
+      <div class="breadcrumbs"><a href="${url(lang, '/')}">${h(lang, '首页', 'Home')}</a><span>/</span><a href="${url(lang, '/compare/')}">${h(lang, '对比', 'Compare')}</a><span>/</span><span>Keygen</span></div>
+      <h1>${h(lang, '从 Keygen 迁到 UnionUser', 'Move from Keygen to UnionUser')}</h1>
+      <p>${h(
+        lang,
+        'Keygen 是成熟的老牌平台。如果你正在为它付费、又觉得 90 天活跃口径和胶水代码不划算，可以看看同样的活跃规模在这里多少钱。',
+        'Keygen is a mature, established platform. If you are paying for it and the 90-day activity window plus glue code no longer add up, compare what the same active user base costs here.',
+      )}</p>
+      <div class="hero-actions">
+        ${button(contact(lang, 'migration'), h(lang, '预约迁移评估', 'Book a migration review'), 'primary')}
+        ${button(url(lang, '/migrate/'), h(lang, '查看迁移方案', 'See the migration plan'), 'ghost')}
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <div class="table-wrap">
+        <table class="compare">
+          <thead><tr><th>${h(lang, '维度', 'Dimension')}</th><th>Keygen</th><th>UnionUser</th></tr></thead>
+          <tbody>${rows
+            .map(
+              (row) =>
+                `<tr>${row
+                  .map((cell, i) => (i === 0 ? `<td>${cell}</td>` : `<td>${cell}</td>`))
+                  .join('')}</tr>`,
+            )
+            .join('')}</tbody>
+        </table>
+      </div>
+      <p class="pricing-note">${h(
+        lang,
+        'Keygen 价格与档位取自其官网定价页（2026-11），可能调整；下单前请复核。年成本按 1,000 份活跃授权、入门付费档计算。',
+        'Keygen pricing is from its public pricing page (Nov 2026) and may change. Yearly cost assumes 1,000 active licenses on the entry paid plan.',
+      )}</p>
+      <div class="callout">
+        <strong>${h(lang, '为什么年成本差 3 倍：', 'Why the yearly cost differs 3x: ')}</strong>${h(
+          lang,
+          '除了单价，口径也不同。Keygen 公开定价按 90 天内活跃的授权计费；我们按 30 天。一批只在季度初跑一次的授权，在 Keygen 全年都算活跃，在我们这里大部分月份不计费。',
+          'Beyond list price, the metric differs. Keygen bills 90-day active licenses; we bill 30-day active. A license that runs once a quarter counts as active all year at Keygen, but is dormant most months here.',
+        )}
+      </div>
+    </div>
+  </section>
+  <section class="section section-soft">
+    <div class="container">
+      ${sectionHead({
+        eyebrow: h(lang, '取舍', 'Trade-offs'),
+        title: h(lang, '什么时候继续用 Keygen', 'When you should stay on Keygen'),
+        center: true,
+      })}
+      <div class="grid grid-2">
+        <article class="card">
+          <span class="icon-box">${icon('check')}</span>
+          <h3>${h(lang, '继续用 Keygen，如果……', 'Stay on Keygen if…')}</h3>
+          ${checklist([
+            h(lang, '已经重度使用它的多策略组合（进程、节点、浮动授权）', 'You rely heavily on its multi-policy setups (process, node, floating)'),
+            h(lang, '需要成熟的社区版自托管与现有 SDK 生态', 'You need the mature self-hosted CE and its SDK ecosystem'),
+            h(lang, '平台历史与第三方集成比价格更重要', 'Platform history and integrations matter more than price'),
+            h(lang, '迁移成本高于省下来的钱', 'Migration cost outweighs the savings'),
+          ])}
+        </article>
+        <article class="card">
+          <span class="icon-box mint">${icon('arrow')}</span>
+          <h3>${h(lang, '可以看看 UnionUser，如果……', 'Take a look at UnionUser if…')}</h3>
+          ${checklist([
+            h(lang, '大量授权是季节性、项目制或低频使用', 'Many licenses are seasonal, project-based or low-frequency'),
+            h(lang, '想按 30 天活跃计费，让闲置授权尽快停止计费', 'You want a 30-day window so dormant licenses stop billing sooner'),
+            h(lang, '希望支付、门户、更新源在一套系统里', 'You want payments, portal and update feeds in one system'),
+            h(lang, '需要中文界面与支持', 'You need a Chinese UI and support'),
+          ])}
+        </article>
+      </div>
+      <div class="hero-actions" style="justify-content:center;margin-top:34px">
+        ${button(contact(lang, 'migration'), h(lang, '预约迁移评估', 'Book a migration review'), 'primary')}
+        ${button(url(lang, '/pricing/'), h(lang, '查看定价', 'See pricing'), 'ghost')}
+      </div>
+    </div>
+  </section>`;
+  return { title, description, body };
+}
+
+/* Status */
+
+export function renderStatus(lang) {
+  const title = h(lang, '服务状态 · UnionUser', 'Status · UnionUser');
+  const description = h(
+    lang,
+    'UnionUser 授权 API 与数据库的实时健康状态，以及公开的 99.9% 月度可用性目标。',
+    'Live health of the UnionUser licensing API and database, plus the published 99.9% monthly uptime target.',
+  );
+  const body = `
+  <section class="docs-hero center" style="text-align:center">
+    <div class="container">
+      <div class="eyebrow" style="margin-bottom:14px">${h(lang, '服务状态', 'Status')}</div>
+      <h1>${h(lang, '授权服务当前状态', 'Current licensing service status')}</h1>
+      <p style="margin:0 auto">${h(
+        lang,
+        '实时检查授权 API 与数据库。页面每 60 秒自动刷新一次。',
+        'Live checks for the licensing API and database. Refreshes every 60 seconds.',
+      )}</p>
+      <div class="status-card" data-status-page data-status-endpoint="/status/health"
+        data-label-ok="${h(lang, '运行正常', 'Operational')}"
+        data-label-degraded="${h(lang, '部分降级', 'Degraded')}"
+        data-label-unknown="${h(lang, '无法获取实时状态', 'Live status unavailable')}"
+        data-label-checking="${h(lang, '检查中…', 'Checking…')}"
+        data-label-updated="${h(lang, '更新于', 'Updated')}">
+        <div class="status-line">
+          <span class="status-dot"></span>
+          <strong data-status-state>${h(lang, '检查中…', 'Checking…')}</strong>
+          <span class="status-updated" data-status-updated></span>
+        </div>
+        <ul class="status-checks">
+          <li><span>${h(lang, '授权 API', 'Licensing API')}</span><span data-status-check="api">${h(lang, '检查中…', 'Checking…')}</span></li>
+          <li><span>${h(lang, '数据库', 'Database')}</span><span data-status-check="database">${h(lang, '检查中…', 'Checking…')}</span></li>
+        </ul>
+        <p class="status-version">${h(lang, '引擎版本', 'Engine version')} <span data-status-version>—</span></p>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <div class="grid grid-3">
+        <article class="card">
+          <span class="icon-box">${icon('shield')}</span>
+          <h3>${h(lang, '99.9% 月度目标', '99.9% monthly target')}</h3>
+          <p>${h(lang, '所有付费档公开 99.9% 可用性目标，按授权 API 与数据库的月度可用时间计算。', 'Published for every paid plan, measured on licensing API and database uptime each month.')}</p>
+        </article>
+        <article class="card">
+          <span class="icon-box mint">${icon('card')}</span>
+          <h3>${h(lang, 'SLA 服务抵扣', 'SLA credits')}</h3>
+          <p>${h(lang, 'Business 及以上含 SLA：未达标时按缺口比例折算服务抵扣，次月 15 日前申请。', 'Business and above include an SLA: shortfalls earn service credits, claimed by the 15th of the following month.')}</p>
+        </article>
+        <article class="card">
+          <span class="icon-box">${icon('mail')}</span>
+          <h3>${h(lang, '故障沟通', 'Incident updates')}</h3>
+          <p>${h(lang, '影响付费客户的故障会在此页更新，并通过邮件通知 Business 及以上客户。', 'Incidents affecting paid customers are posted here and emailed to Business and above.')}</p>
+        </article>
+      </div>
+      <p class="pricing-note">${h(
+        lang,
+        '本页自 2026-11-29 起公开。客户自有环境、Stripe 与对象存储等第三方故障不计入可用性。支持联系：',
+        'Public since 29 Nov 2026. Outages in your own environment, Stripe or object storage are excluded. Support:',
+      )} <a href="mailto:${SALES_EMAIL}">${SALES_EMAIL}</a>。</p>
+    </div>
+  </section>
+  <section class="section section-soft">
+    <div class="container" style="max-width:900px">
+      ${sectionHead({
+        eyebrow: h(lang, '怎么读', 'How to read'),
+        title: h(lang, '状态页的含义与边界', 'What this page does and does not cover'),
+        center: true,
+      })}
+      ${faqList([
+        {
+          q: h(lang, '「运行正常」代表什么？', 'What does “Operational” mean?'),
+          a: h(
+            lang,
+            '授权 API 可以响应请求，数据库连接正常。它不代表你的网络、客户端或 Stripe 支付一定正常。',
+            'The licensing API answers requests and the database connection is healthy. It does not guarantee your network, client or Stripe payments are working.',
+          ),
+        },
+        {
+          q: h(lang, '为什么状态页可能获取不到数据？', 'Why might status be unavailable?'),
+          a: h(
+            lang,
+            '状态查询本身走同一套网络。如果你看到「无法获取实时状态」，先检查本地网络，再邮件联系我们；我们会在状态页和邮件中同步故障进展。',
+            'The status check runs over the same network. If you see “Live status unavailable”, check your own connection first, then email us; we post progress here and by email.',
+          ),
+        },
+        {
+          q: h(lang, '如何申请 SLA 抵扣？', 'How do we claim SLA credits?'),
+          a: h(
+            lang,
+            'Business 及以上客户在次月 15 日前邮件申请，附工作区与受影响时间；核实后按当月费用的缺口比例抵扣。',
+            'Business and above email us by the 15th of the following month with the workspace and affected times; after verification we credit the shortfall against that month.',
+          ),
+        },
+      ])}
     </div>
   </section>`;
   return { title, description, body };
@@ -1815,8 +2291,10 @@ export function renderContact(lang) {
     ['trial', h(lang, '31 天免费试用（Pro）', '31-day free trial (Pro)')],
     ['developer', 'Developer'],
     ['pro', 'Pro'],
+    ['lifetime', h(lang, 'Pro 买断', 'Pro Lifetime')],
     ['business', 'Business'],
     ['enterprise', h(lang, 'Enterprise / 自托管', 'Enterprise / Self-hosted')],
+    ['migration', h(lang, '迁移评估', 'Migration review')],
     ['other', h(lang, '其他', 'Other')],
   ];
   const body = `
@@ -2000,7 +2478,11 @@ export function renderLegal(lang, kind) {
     <h2>账号与安全</h2>
     <p>你需妥善保管账号与 API Key，并对工作区内发生的操作负责。发现异常应立即通知我们。</p>
     <h2>计费与退款</h2>
-    <p>按所选套餐与活跃授权计费。年付计划 14 天内可无理由退款；月付取消后当期不退。超额按页面公布的价格计费。</p>
+    <p>按所选套餐与活跃授权计费。年付计划 30 天内可无理由全额退款；买断版 14 天内可无理由退款；月付取消后当期不退。超额按页面公布的价格计费。</p>
+    <h2>价格与续费</h2>
+    <p>年付客户的续费价自首次购买起锁定 24 个月；公开涨价仅适用于新订单，并提前至少 30 天通知。买断版含 12 个月更新与支持，之后可继续使用当期版本，不强制续费。</p>
+    <h2>服务可用性</h2>
+    <p>我们以授权 API 与数据库的月度可用性 99.9% 为目标，并在状态页公开实时状态。Business 及以上套餐在未达标时按缺口比例提供服务抵扣，客户须在次月 15 日前申请。客户自有环境及 Stripe、对象存储等第三方故障不计入。</p>
     <h2>可接受使用</h2>
     <p>不得使用本服务从事违法活动、分发恶意软件或规避第三方授权。违反时我们可暂停服务。</p>
     <h2>责任限制</h2>
@@ -2014,7 +2496,11 @@ export function renderLegal(lang, kind) {
     <h2>Accounts and security</h2>
     <p>You are responsible for safeguarding accounts and API keys and for activity in your workspace. Notify us of suspected abuse.</p>
     <h2>Billing and refunds</h2>
-    <p>Billed by plan and active licenses. Annual plans are refundable within 14 days; monthly plans are not refunded for the current period after cancellation. Overage follows published prices.</p>
+    <p>Billed by plan and active licenses. Annual plans are fully refundable within 30 days; lifetime purchases are refundable within 14 days; monthly plans are not refunded for the current period after cancellation. Overage follows published prices.</p>
+    <h2>Pricing and renewals</h2>
+    <p>Annual customers keep their renewal price for 24 months from the first purchase. List price increases apply to new orders only and are announced at least 30 days ahead. Lifetime includes 12 months of updates and support, then keeps running on the current version with no forced renewal.</p>
+    <h2>Availability</h2>
+    <p>We target 99.9% monthly availability of the licensing API and database and publish live status. Business and above earn service credits on shortfalls, claimed by the 15th of the following month. Outages in your own environment and third parties such as Stripe or object storage are excluded.</p>
     <h2>Acceptable use</h2>
     <p>Do not use the service for unlawful activity, malware distribution or circumventing third-party licensing. We may suspend service for violations.</p>
     <h2>Liability</h2>
@@ -2030,7 +2516,7 @@ export function renderLegal(lang, kind) {
         isPrivacy ? 'Privacy' : 'Terms',
       )}</span></div>
       <h1>${h(lang, isPrivacy ? '隐私政策' : '服务条款', isPrivacy ? 'Privacy Policy' : 'Terms of Service')}</h1>
-      <p>${h(lang, '更新日期：2026-11-05', 'Last updated: 2026-11-05')}</p>
+      <p>${h(lang, '更新日期：2026-11-29', 'Last updated: 2026-11-29')}</p>
     </div>
   </section>
   <section class="section">

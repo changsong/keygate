@@ -70,6 +70,57 @@
     });
   }
 
+  const statusPage = document.querySelector('[data-status-page]');
+  if (statusPage) {
+    const endpoint = statusPage.dataset.statusEndpoint || '/status/health';
+    const stateEl = statusPage.querySelector('[data-status-state]');
+    const updatedEl = statusPage.querySelector('[data-status-updated]');
+    const versionEl = statusPage.querySelector('[data-status-version]');
+    const apiEl = statusPage.querySelector('[data-status-check="api"]');
+    const dbEl = statusPage.querySelector('[data-status-check="database"]');
+    const labels = {
+      ok: statusPage.dataset.labelOk || 'Operational',
+      degraded: statusPage.dataset.labelDegraded || 'Degraded',
+      unknown: statusPage.dataset.labelUnknown || 'Unavailable',
+      checking: statusPage.dataset.labelChecking || 'Checking…',
+      updated: statusPage.dataset.labelUpdated || 'Updated',
+    };
+    const setCheck = (el, text, ok) => {
+      if (!el) return;
+      el.textContent = text;
+      el.classList.toggle('ok', ok === true);
+      el.classList.toggle('bad', ok === false);
+    };
+    const apply = (state, apiOk, dbOk, version) => {
+      statusPage.classList.remove('ok', 'degraded', 'unknown');
+      statusPage.classList.add(state);
+      if (stateEl) {
+        stateEl.textContent =
+          state === 'ok' ? labels.ok : state === 'degraded' ? labels.degraded : labels.unknown;
+      }
+      setCheck(apiEl, apiOk === null ? labels.unknown : apiOk ? labels.ok : labels.degraded, apiOk);
+      setCheck(dbEl, dbOk === null ? labels.unknown : dbOk ? labels.ok : labels.degraded, dbOk);
+      if (versionEl && version) versionEl.textContent = version;
+      if (updatedEl) {
+        const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        updatedEl.textContent = `${labels.updated} ${time}`;
+      }
+    };
+    const load = () => {
+      if (stateEl) stateEl.textContent = labels.checking;
+      fetch(endpoint, { cache: 'no-store', credentials: 'omit' })
+        .then((res) => res.json())
+        .then((data) => {
+          const dbOk = !!(data && data.checks && data.checks.database === 'ok');
+          const healthy = !!(data && data.status === 'ok') && dbOk;
+          apply(healthy ? 'ok' : 'degraded', true, dbOk, data && data.version);
+        })
+        .catch(() => apply('unknown', null, null, null));
+    };
+    load();
+    setInterval(load, 60000);
+  }
+
   const form = document.querySelector('[data-contact-form]');
   if (form) {
     const planParam = new URLSearchParams(window.location.search).get('plan');

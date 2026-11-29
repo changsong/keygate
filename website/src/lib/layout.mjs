@@ -211,12 +211,15 @@ function renderFooter(lang) {
         ${link(url(lang, '/docs/api/'), t(lang, 'API 参考', 'API reference'))}
         ${link(url(lang, '/docs/guides/javascript/'), t(lang, '接入示例', 'Integration guides'))}
         ${link(url(lang, '/docs/self-hosted/'), t(lang, '自托管', 'Self-hosted'))}
+        ${link(url(lang, '/migrate/'), t(lang, '迁移方案', 'Migration'))}
+        ${link(url(lang, '/alternatives/keygen/'), t(lang, 'Keygen 替代方案', 'Keygen alternative'))}
       </div>
       <div class="footer-col">
         <h4>${t(lang, '资源', 'Resources')}</h4>
         ${link(url(lang, '/blog/'), t(lang, '博客', 'Blog'))}
         ${link(url(lang, '/faq/'), t(lang, '常见问题', 'FAQ'))}
         ${link(url(lang, '/changelog/'), t(lang, '更新日志', 'Changelog'))}
+        ${link(url(lang, '/status/'), t(lang, '服务状态', 'Service status'))}
         ${link(url(lang, '/contact/'), t(lang, '预约演示', 'Book a demo'))}
         ${link(`mailto:${SALES_EMAIL}`, SALES_EMAIL)}
       </div>
