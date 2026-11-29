@@ -1,11 +1,15 @@
 #!/usr/bin/env node
 // Generates one bilingual blog post per day from the topic queue.
-// Env: DEEPSEEK_API_KEY (required), DEEPSEEK_MODEL (default deepseek-chat).
+// Env: DEEPSEEK_API_KEY (required), DEEPSEEK_MODEL (default deepseek-chat),
+//      PEXELS_API_KEY (optional stock photos; Openverse is the keyless fallback).
 // Flags: --force (ignore today's existing post), --dry-run (no writes).
+// A topic may pin a whitelisted video:
+//   "video": { "provider": "youtube"|"bilibili", "id": "...", "title": { "zh": "...", "en": "..." } }
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildVisuals, normalizeVideo } from './visuals.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WEBSITE = path.resolve(__dirname, '../..');
@@ -167,6 +171,11 @@ function zhPrompt(topic, titles) {
    - tldr：3 条，每条 15-40 个汉字的要点。
    - body：Markdown 正文，1400-2000 汉字。以 "## " 二级标题开头，3-5 个二级小节，每节 2-4 段；至少包含一个 Markdown 表格、一个代码块（js/ts/rust 等合适语言）或一个列表；可用 ### 三级标题。不要写 H1，不要写 FAQ 章节，不要写 TL;DR 章节（这两项由字段单独提供）。
    - faq：3 个问答，q 为问题，a 为 40-120 字回答。
+   - diagram：可选，若文章结构适合用一张示意图表达，给出 {type, title, items}。
+     - type："flow"（3-5 个按顺序的步骤或组件）或 "compare"（恰好 2 个方案的对比）。
+     - title：8-16 个汉字的图标题（例如「离线激活流程」）。
+     - items：flow 每项 {label: ≤10 字, note: ≤36 字}；compare 每项 {label: ≤14 字, note: 2-3 个短句用「；」分隔，每句 ≤28 字}。
+     表达不了就省略 diagram 字段，不要硬凑。
 3. 内容具体、可落地：给出结构、代码片段、参数选择、边界条件与取舍；避免空泛口号和营销腔。
 4. 不要提及任何具体文章、作者或来源；不要编造统计数据。
 5. ${LINKS_ZH}
@@ -185,12 +194,13 @@ Chinese draft (JSON):
 ${JSON.stringify(zhPost)}
 
 Requirements:
-1. Output strict JSON with fields: title, description, tldr, body, faq.
+1. Output strict JSON with fields: title, description, tldr, body, faq, diagram.
    - title: 6-12 English words, specific and informative, no clickbait.
    - description: 20-32 English words for the meta description.
    - tldr: 3 bullets, 8-20 words each.
    - body: Markdown, roughly 800-1200 English words, same structure as the Chinese draft (3-5 "## " sections, keep the table and code block). No H1, no FAQ or TL;DR sections.
    - faq: 3 items matching the Chinese draft, answers in 1-3 sentences.
+   - diagram: if the Chinese draft has one, translate it and keep the same type and item count; title under 6 words, labels under 4 words, notes one short clause. Omit the field if the draft has no diagram.
 2. Internal links must use the English site paths: /en/use-cases/desktop-app-licensing/, /en/docs/quickstart/, /en/docs/guides/javascript/, /en/pricing/.
 3. Do not mention sources and do not invent statistics.
 
@@ -211,6 +221,7 @@ function merge(zhDoc, enDoc, topic, date, titles) {
     description: { zh: zhDoc.description.trim(), en: enDoc.description.trim() },
     tldr: { zh: zhDoc.tldr.slice(0, 3), en: enDoc.tldr.slice(0, 3) },
     faq,
+    video: normalizeVideo(topic.video),
     inspiration: titles,
   };
 }
@@ -285,6 +296,13 @@ async function main() {
 
   const dir = path.join(CONTENT, topic.slug);
   fs.mkdirSync(dir, { recursive: true });
+  try {
+    const visual = await buildVisuals({ dir, slug: topic.slug, topic, zhDoc, enDoc });
+    if (visual.image) meta.image = visual.image;
+    if (visual.diagram) meta.diagram = visual.diagram;
+  } catch (error) {
+    log(`visuals failed, publishing text only: ${error.message}`);
+  }
   fs.writeFileSync(path.join(dir, 'meta.json'), `${JSON.stringify(meta, null, 2)}\n`, 'utf8');
   fs.writeFileSync(path.join(dir, 'zh.md'), `${zhDoc.body.trim()}\n`, 'utf8');
   fs.writeFileSync(path.join(dir, 'en.md'), `${enDoc.body.trim()}\n`, 'utf8');

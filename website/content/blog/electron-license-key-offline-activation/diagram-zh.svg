@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-label="离线授权激活流程">
+  <rect width="1200" height="420" fill="#f8fafc"/>
+  <text x="60" y="66" font-size="30" font-weight="700" fill="#0f172a">离线授权激活流程</text>
+  <g>
+    <rect x="60.0" y="128" width="244.5" height="190" rx="18" fill="#ffffff" stroke="#dbe3ff" stroke-width="1.5"/>
+    <rect x="60.0" y="128" width="244.5" height="6" rx="3" fill="#6366f1"/>
+    <circle cx="86.0" cy="162" r="14" fill="#eef2ff"/>
+    <text x="86.0" y="167" text-anchor="middle" font-size="14" font-weight="700" fill="#4f46e5">1</text>
+    <text x="182.3" y="206" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">签发授权码</text>
+    <text x="182.3" y="240" text-anchor="middle" font-size="14" fill="#64748b">服务端用 Ed25519 </text><text x="182.3" y="262" text-anchor="middle" font-size="14" fill="#64748b">私钥签名 payload</text>
+  </g>
+  <path d="M312.5 223h18m-7 -7l7 7-7 7" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <g>
+    <rect x="338.5" y="128" width="244.5" height="190" rx="18" fill="#ffffff" stroke="#dbe3ff" stroke-width="1.5"/>
+    <rect x="338.5" y="128" width="244.5" height="6" rx="3" fill="#6366f1"/>
+    <circle cx="364.5" cy="162" r="14" fill="#eef2ff"/>
+    <text x="364.5" y="167" text-anchor="middle" font-size="14" font-weight="700" fill="#4f46e5">2</text>
+    <text x="460.8" y="206" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">设备绑定</text>
+    <text x="460.8" y="240" text-anchor="middle" font-size="14" fill="#64748b">首次激活采集硬件指纹写入 </text><text x="460.8" y="262" text-anchor="middle" font-size="14" fill="#64748b">token</text>
+  </g>
+  <path d="M591 223h18m-7 -7l7 7-7 7" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <g>
+    <rect x="617.0" y="128" width="244.5" height="190" rx="18" fill="#ffffff" stroke="#dbe3ff" stroke-width="1.5"/>
+    <rect x="617.0" y="128" width="244.5" height="6" rx="3" fill="#6366f1"/>
+    <circle cx="643.0" cy="162" r="14" fill="#eef2ff"/>
+    <text x="643.0" y="167" text-anchor="middle" font-size="14" font-weight="700" fill="#4f46e5">3</text>
+    <text x="739.3" y="206" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">本地验签</text>
+    <text x="739.3" y="240" text-anchor="middle" font-size="14" fill="#64748b">内置公钥校验签名与设备绑定</text>
+  </g>
+  <path d="M869.5 223h18m-7 -7l7 7-7 7" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <g>
+    <rect x="895.5" y="128" width="244.5" height="190" rx="18" fill="#ffffff" stroke="#dbe3ff" stroke-width="1.5"/>
+    <rect x="895.5" y="128" width="244.5" height="6" rx="3" fill="#6366f1"/>
+    <circle cx="921.5" cy="162" r="14" fill="#eef2ff"/>
+    <text x="921.5" y="167" text-anchor="middle" font-size="14" font-weight="700" fill="#4f46e5">4</text>
+    <text x="1017.8" y="206" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">离线宽限</text>
+    <text x="1017.8" y="240" text-anchor="middle" font-size="14" fill="#64748b">检测时钟回拨，超期要求联网</text><text x="1017.8" y="262" text-anchor="middle" font-size="14" fill="#64748b">复核</text>
+  </g>
+  <text x="60" y="382" font-size="14" fill="#94a3b8">UnionUser</text>
+</svg>

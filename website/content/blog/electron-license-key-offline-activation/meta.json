@@ -70,5 +70,29 @@
     "Show HN: Open-source, machine-bound licensing with a single POST request",
     "Authgate – A modern licensing and auth system for desktop apps",
     "Ask HN: What do you recommend to build desktop apps?"
-  ]
+  ],
+  "image": {
+    "src": {
+      "zh": "/blog/electron-license-key-offline-activation/hero-zh.svg",
+      "en": "/blog/electron-license-key-offline-activation/hero-en.svg"
+    },
+    "alt": {
+      "zh": "Electron 桌面应用：授权码设计与离线激活完整指南",
+      "en": "Electron License Keys: Ed25519 Offline Activation and Device Binding"
+    },
+    "credit": "",
+    "og": null
+  },
+  "diagram": {
+    "zh": {
+      "src": "/blog/electron-license-key-offline-activation/diagram-zh.svg",
+      "alt": "离线授权激活流程",
+      "title": "离线授权激活流程"
+    },
+    "en": {
+      "src": "/blog/electron-license-key-offline-activation/diagram-en.svg",
+      "alt": "Offline activation flow",
+      "title": "Offline activation flow"
+    }
+  }
 }

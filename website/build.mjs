@@ -96,6 +96,21 @@ function copyPrototype() {
   fs.copyFileSync(src, path.join(out, 'index.html'));
 }
 
+function copyBlogAssets() {
+  const blogDir = path.join(__dirname, 'content', 'blog');
+  if (!fs.existsSync(blogDir)) return;
+  const asset = /\.(png|jpe?g|webp|gif|svg|mp4|webm)$/i;
+  for (const entry of fs.readdirSync(blogDir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const srcDir = path.join(blogDir, entry.name);
+    const files = fs.readdirSync(srcDir).filter((name) => asset.test(name) && fs.statSync(path.join(srcDir, name)).isFile());
+    if (!files.length) continue;
+    const outDir = path.join(siteDir, 'blog', entry.name);
+    fs.mkdirSync(outDir, { recursive: true });
+    for (const name of files) fs.copyFileSync(path.join(srcDir, name), path.join(outDir, name));
+  }
+}
+
 function renderRoute(route, lang) {
   const render = MARKETING_ROUTES[route];
   const page = render(lang);
@@ -157,6 +172,7 @@ function main() {
   fs.mkdirSync(siteDir, { recursive: true });
   copyAssets();
   copyPrototype();
+  copyBlogAssets();
 
   const posts = loadPosts();
   const routes = [...Object.keys(MARKETING_ROUTES), ...Object.keys(DOCS_RENDERERS)].map(
@@ -201,6 +217,7 @@ function main() {
           body: page.body,
           jsonLd: page.jsonLd,
           ogType: page.ogType,
+          ogImage: page.ogImage,
           headExtra: page.headExtra,
         }),
         lang,

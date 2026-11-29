@@ -47,6 +47,9 @@ export function loadPosts() {
       description: meta.description || {},
       tldr: meta.tldr || null,
       faq: Array.isArray(meta.faq) ? meta.faq : [],
+      image: meta.image && typeof meta.image === 'object' ? meta.image : null,
+      diagram: meta.diagram && typeof meta.diagram === 'object' ? meta.diagram : null,
+      video: meta.video && typeof meta.video === 'object' ? meta.video : null,
       body: {
         zh: fs.readFileSync(zhFile, 'utf8'),
         en: fs.readFileSync(enFile, 'utf8'),
@@ -101,6 +104,66 @@ function tldrList(tldr, lang) {
   </div>`;
 }
 
+function imageSrc(image, lang) {
+  if (!image) return '';
+  const src = image.src;
+  if (!src) return '';
+  return typeof src === 'string' ? src : src[lang] || src.zh || src.en || '';
+}
+
+function imageAlt(image, lang, fallback = '') {
+  if (!image) return fallback;
+  return pick(image.alt, lang, fallback);
+}
+
+function postThumb(lang, post) {
+  const src = imageSrc(post.image, lang);
+  if (!src) return '';
+  return `<div class="post-thumb"><img src="${esc(src)}" alt="${esc(
+    imageAlt(post.image, lang, pick(post.title, lang)),
+  )}" loading="lazy" width="1200" height="630" /></div>`;
+}
+
+function articleHero(lang, post) {
+  const src = imageSrc(post.image, lang);
+  if (!src) return '';
+  const credit = post.image.credit ? String(post.image.credit).trim() : '';
+  return `<figure class="article-hero">
+        <img src="${esc(src)}" alt="${esc(imageAlt(post.image, lang, pick(post.title, lang)))}" width="1200" height="630" fetchpriority="high" />
+        ${credit ? `<figcaption>${esc(credit)}</figcaption>` : ''}
+      </figure>`;
+}
+
+function articleDiagram(lang, post) {
+  const langKey = lang === 'en' ? 'en' : 'zh';
+  const diagram = post.diagram && post.diagram[langKey];
+  if (!diagram || !diagram.src) return '';
+  return `<figure class="article-figure">
+        <img src="${esc(diagram.src)}" alt="${esc(diagram.alt || diagram.title || '')}" width="1200" loading="lazy" />
+      </figure>`;
+}
+
+function videoEmbed(lang, video) {
+  if (!video || !video.provider || !video.id) return '';
+  const title = pick(video.title, lang, h(lang, '相关视频', 'Related video'));
+  let src;
+  if (video.provider === 'youtube') {
+    src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.id)}`;
+  } else {
+    src = video.id.startsWith('BV')
+      ? `https://player.bilibili.com/player.html?bvid=${encodeURIComponent(video.id)}&page=1&high_quality=1&danmaku=0&autoplay=0`
+      : `https://player.bilibili.com/player.html?aid=${encodeURIComponent(
+          video.id.replace(/^av/i, ''),
+        )}&page=1&high_quality=1&danmaku=0&autoplay=0`;
+  }
+  return `<figure class="article-video">
+        <div class="article-video-frame">
+          <iframe src="${esc(src)}" title="${esc(title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        </div>
+        ${title ? `<figcaption>${esc(title)}</figcaption>` : ''}
+      </figure>`;
+}
+
 function relatedPosts(post, allPosts, lang) {
   const scored = allPosts
     .filter((other) => other.slug !== post.slug)
@@ -115,6 +178,7 @@ function relatedPosts(post, allPosts, lang) {
 export function postCard(lang, post) {
   const href = url(lang, `/blog/${post.slug}/`);
   return `<article class="post-card">
+    ${postThumb(lang, post)}
     <div class="post-meta"><time datetime="${post.date}">${formatDate(lang, post.date)}</time> · ${readingTime(
       post.body[lang === 'en' ? 'en' : 'zh'],
       lang,
@@ -168,6 +232,7 @@ export function renderBlogIndex(lang, posts) {
           ? `<div class="empty-state">${h(lang, '第一篇文章正在路上，很快回来。', 'The first article is on its way. Check back soon.')}</div>`
           : `
       ${latest ? `<a class="featured-post" href="${url(lang, `/blog/${latest.slug}/`)}">
+        ${postThumb(lang, latest)}
         <div class="post-meta"><time datetime="${latest.date}">${formatDate(lang, latest.date)}</time> · ${h(lang, '最新', 'Latest')}</div>
         <h2>${esc(pick(latest.title, lang))}</h2>
         <p>${esc(pick(latest.description, lang))}</p>
@@ -206,6 +271,7 @@ export function renderPost(lang, post, allPosts) {
   const description = pick(post.description, lang);
   const pageTitle = `${title} · UnionUser`;
   const minutes = readingTime(post.body[bodyKey], lang);
+  const ogImage = post.image?.og || null;
   const jsonLd = [];
 
   jsonLd.push({
@@ -225,6 +291,7 @@ export function renderPost(lang, post, allPosts) {
     },
     mainEntityOfPage: `${SITE_URL}${url(lang, `/blog/${post.slug}/`)}`,
     keywords: post.tags.join(', '),
+    ...(ogImage ? { image: `${SITE_URL}${ogImage}` } : {}),
   });
 
   jsonLd.push({
@@ -270,7 +337,10 @@ export function renderPost(lang, post, allPosts) {
         </div>
         <p class="article-lede">${esc(description)}</p>
       </header>
+      ${articleHero(lang, post)}
       ${tldrList(post.tldr, lang)}
+      ${videoEmbed(lang, post.video)}
+      ${articleDiagram(lang, post)}
       <div class="prose">${renderMarkdown(post.body[bodyKey])}</div>
       ${
         post.faq.length
@@ -313,6 +383,7 @@ export function renderPost(lang, post, allPosts) {
     body,
     jsonLd,
     ogType: 'article',
+    ogImage,
     headExtra: `<link rel="alternate" type="application/rss+xml" title="UnionUser Blog" href="${SITE_URL}${url(lang, '/blog/feed.xml')}" />`,
   };
 }

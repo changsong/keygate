@@ -253,9 +253,14 @@ export function renderLayout({
   jsonLd = null,
   noindex = false,
   ogType = 'website',
+  ogImage = null,
   headExtra = '',
 }) {
   const canonical = `${SITE_URL}${url(lang, path)}`;
+  const ogImageUrl =
+    ogImage && /^https?:\/\//i.test(ogImage)
+      ? ogImage
+      : `${SITE_URL}${ogImage || '/assets/og.png'}`;
   const zhUrl = `${SITE_URL}${url('zh', path)}`;
   const enUrl = `${SITE_URL}${url('en', path)}`;
   const siteName = 'UnionUser';
@@ -280,11 +285,11 @@ export function renderLayout({
   <meta property="og:title" content="${esc(ogTitle)}" />
   <meta property="og:description" content="${esc(description)}" />
   <meta property="og:url" content="${canonical}" />
-  <meta property="og:image" content="${SITE_URL}/assets/og.png" />
+  <meta property="og:image" content="${esc(ogImageUrl)}" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${esc(ogTitle)}" />
   <meta name="twitter:description" content="${esc(description)}" />
-  <meta name="twitter:image" content="${SITE_URL}/assets/og.png" />
+  <meta name="twitter:image" content="${esc(ogImageUrl)}" />
   <meta name="theme-color" content="#0b1220" />
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
   <link rel="stylesheet" href="${assetUrl('site.css')}" />
