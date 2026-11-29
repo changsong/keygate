@@ -2,7 +2,8 @@
 // Generates one bilingual blog post per day from the topic queue.
 // Env: DEEPSEEK_API_KEY (required), DEEPSEEK_MODEL (default deepseek-chat),
 //      PEXELS_API_KEY (optional stock photos; Openverse is the keyless fallback).
-// Flags: --force (ignore today's existing post), --dry-run (no writes).
+// Flags: --force (ignore today's existing post), --dry-run (no writes),
+//        --slug=<slug> (rewrite an existing post in place, keeping date and URL).
 // A topic may pin a whitelisted video:
 //   "video": { "provider": "youtube"|"bilibili", "id": "...", "title": { "zh": "...", "en": "..." } }
 
@@ -19,8 +20,12 @@ const API = 'https://api.deepseek.com/chat/completions';
 
 const API_KEY = process.env.DEEPSEEK_API_KEY || '';
 const MODEL = process.env.DEEPSEEK_MODEL || 'deepseek-chat';
-const FORCE = process.env.BLOG_FORCE === '1' || process.argv.includes('--force');
-const DRY = process.env.BLOG_DRY_RUN === '1' || process.argv.includes('--dry-run');
+const ARGS = process.argv.slice(2);
+const FORCE = process.env.BLOG_FORCE === '1' || ARGS.includes('--force');
+const DRY = process.env.BLOG_DRY_RUN === '1' || ARGS.includes('--dry-run');
+const SLUG_EQ = ARGS.find((arg) => arg.startsWith('--slug='));
+const SLUG_IDX = ARGS.indexOf('--slug');
+const REWRITE_SLUG = SLUG_EQ ? SLUG_EQ.slice('--slug='.length) : SLUG_IDX >= 0 ? ARGS[SLUG_IDX + 1] : null;
 
 const log = (...args) => console.log('[blog]', ...args);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -233,17 +238,40 @@ async function main() {
   }
   const today = beijingDate();
   const posts = existingPosts();
-  if (!FORCE && posts.some((post) => post.date === today)) {
+  const rewrite = REWRITE_SLUG ? posts.find((post) => post.slug === REWRITE_SLUG) : null;
+  if (REWRITE_SLUG && !rewrite) {
+    console.error(`no existing post with slug "${REWRITE_SLUG}"`);
+    process.exit(1);
+  }
+  if (!REWRITE_SLUG && !FORCE && posts.some((post) => post.date === today)) {
     log(`a post for ${today} already exists, skipping`);
     return;
   }
 
-  const { topics, topic, usedCount } = pickTopic(posts);
-  if (!topic) {
-    log(`all ${topics.length} topics used (${usedCount} posts); add more topics to topics.json`);
-    return;
+  let topic;
+  if (rewrite) {
+    const topics = JSON.parse(fs.readFileSync(TOPICS_FILE, 'utf8'));
+    topic =
+      topics.find((item) => item.id === rewrite.topicId) ||
+      topics.find((item) => item.slug === rewrite.slug) || {
+        id: rewrite.topicId || rewrite.slug,
+        slug: rewrite.slug,
+        tags: Array.isArray(rewrite.tags) ? rewrite.tags : [],
+        zh: rewrite.title?.zh || rewrite.slug,
+        en: rewrite.title?.en || rewrite.slug,
+        angle: '',
+      };
+    log(`rewriting: ${rewrite.slug} (date ${rewrite.date || today})`);
+  } else {
+    const picked = pickTopic(posts);
+    topic = picked.topic;
+    if (!topic) {
+      log(`all ${picked.topics.length} topics used (${picked.usedCount} posts); add more topics to topics.json`);
+      return;
+    }
+    log(`topic: ${topic.id} (${picked.usedCount}/${picked.topics.length} used)`);
   }
-  log(`topic: ${topic.id} (${usedCount}/${topics.length} used)`);
+  const date = rewrite ? rewrite.date || today : today;
 
   const titles = await inspiration(topic.tags);
   log(`inspiration: ${titles.length} headlines`);
@@ -285,10 +313,11 @@ async function main() {
     }
   }
 
-  const meta = merge(zhDoc, enDoc, topic, today, titles);
+  const meta = merge(zhDoc, enDoc, topic, date, titles);
   log(`zh: ${zhChars(zhDoc.body)} chars, en: ${enWords(enDoc.body)} words`);
 
   if (DRY) {
+    log(`diagram: ${JSON.stringify({ zh: zhDoc.diagram || null, en: enDoc.diagram || null })}`);
     log('dry run, not writing files');
     console.log(JSON.stringify(meta, null, 2));
     return;
