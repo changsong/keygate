@@ -117,6 +117,74 @@ func TestAdminListsAreTenantScoped(t *testing.T) {
 	}
 }
 
+// The customers directory is the workspace's own: accounts are global,
+// so a workspace's list must follow its licences, not the users table.
+// Before this, a platform admin opening /admin/customers inside a
+// workspace saw every tenant's customers.
+func TestAdminCustomersListIsTenantScoped(t *testing.T) {
+	s := scratchStore(t)
+	ctx := t.Context()
+	gin.SetMode(gin.TestMode)
+	h := &AdminHandler{Store: s}
+
+	mk := func(slug string) (*model.Tenant, *model.User) {
+		t.Helper()
+		tn := &model.Tenant{Slug: slug, Name: slug}
+		if err := s.CreateTenant(ctx, tn); err != nil {
+			t.Fatalf("create tenant %s: %v", slug, err)
+		}
+		p := &model.Product{Name: slug, Slug: slug + "-product", Type: "saas", TenantID: tn.ID}
+		if err := s.CreateProduct(ctx, p); err != nil {
+			t.Fatalf("create product in %s: %v", slug, err)
+		}
+		u := &model.User{Email: slug + "@example.com", Name: slug + " customer", Role: model.RoleUser}
+		if err := s.UpsertUser(ctx, u); err != nil {
+			t.Fatalf("create user in %s: %v", slug, err)
+		}
+		l := &model.License{
+			ProductID: p.ID, Email: u.Email, UserID: u.ID, LicenseKey: "KEY-" + slug,
+			Status: "active", TenantID: tn.ID,
+		}
+		if err := s.CreateLicense(ctx, l); err != nil {
+			t.Fatalf("create license in %s: %v", slug, err)
+		}
+		return tn, u
+	}
+	acme, acmeUser := mk("acme")
+	globex, globexUser := mk("globex")
+
+	list := func(tenantID string) []map[string]any {
+		t.Helper()
+		w := httptest.NewRecorder()
+		c, _ := gin.CreateTestContext(w)
+		c.Request = httptest.NewRequest(http.MethodGet, "/admin/users", nil)
+		c.Set("tenant_id", tenantID)
+		// What TenantResolver sets for a multi-tenant workspace host.
+		c.Set("tenant_scoped", true)
+		c.Set("tenant_platform", false)
+		h.ListUsers(c)
+		if w.Code != http.StatusOK {
+			t.Fatalf("users list: %d", w.Code)
+		}
+		var body struct {
+			Data map[string]json.RawMessage `json:"data"`
+		}
+		_ = json.Unmarshal(w.Body.Bytes(), &body)
+		var items []map[string]any
+		_ = json.Unmarshal(body.Data["users"], &items)
+		return items
+	}
+
+	acmeUsers := list(acme.ID)
+	if len(acmeUsers) != 1 || acmeUsers[0]["id"] != acmeUser.ID {
+		t.Errorf("acme customers: %v, want only %s", acmeUsers, acmeUser.ID)
+	}
+	globexUsers := list(globex.ID)
+	if len(globexUsers) != 1 || globexUsers[0]["id"] != globexUser.ID {
+		t.Errorf("globex customers: %v, want only %s", globexUsers, globexUser.ID)
+	}
+}
+
 // Deleting an API key is scoped like every other admin mutation: the id
 // alone must not let one workspace destroy another's key.
 func TestDeleteAPIKeyIsTenantScoped(t *testing.T) {

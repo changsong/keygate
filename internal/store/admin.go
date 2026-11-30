@@ -1173,6 +1173,31 @@ func (s *Store) ListUsers(ctx context.Context, search string, offset, limit int)
 	return out, total, err
 }
 
+// ListTenantUsers lists one workspace's customers: accounts holding a
+// licence or an accepted seat in tenantID. An account is global, so the
+// workspace link is the licence or seat it appears on — listing every
+// role='user' row would show one workspace the customers of another.
+func (s *Store) ListTenantUsers(ctx context.Context, tenantID, search string, offset, limit int) ([]*model.User, int, error) {
+	q := s.DB.NewSelect().Model((*model.User)(nil)).
+		Where("role = 'user'").
+		Where(`EXISTS (SELECT 1 FROM licenses l
+			WHERE l.tenant_id = ? AND (l.user_id = "user".id OR lower(l.email) = lower("user".email)))
+			OR EXISTS (SELECT 1 FROM seats s
+			WHERE s.tenant_id = ? AND s.accepted_at IS NOT NULL AND s.removed_at IS NULL
+			  AND (s.user_id = "user".id OR lower(s.email) = lower("user".email)))`, tenantID, tenantID)
+	if search != "" {
+		q = q.Where("(email ILIKE ? OR name ILIKE ?)", "%"+search+"%", "%"+search+"%")
+	}
+	total, err := q.Count(ctx)
+	if err != nil {
+		return nil, 0, err
+	}
+	var out []*model.User
+	err = q.OrderExpr("created_at DESC, id DESC").
+		Offset(offset).Limit(limit).Scan(ctx, &out)
+	return out, total, err
+}
+
 // ─── Activation (admin) ───
 
 // DeleteActivationByID removes one activation; sql.ErrNoRows when it

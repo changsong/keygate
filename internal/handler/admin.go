@@ -20,6 +20,7 @@ import (
 	"github.com/uptrace/bun"
 
 	"github.com/tabloy/keygate/internal/license"
+	"github.com/tabloy/keygate/internal/middleware"
 	"github.com/tabloy/keygate/internal/model"
 	"github.com/tabloy/keygate/internal/service"
 	"github.com/tabloy/keygate/internal/store"
@@ -3777,26 +3778,24 @@ func (h *AdminHandler) ListAuditLogs(c *gin.Context) {
 
 // ─── Users ───
 
-// ListUsers is the platform account directory. A tenant admin may only
-// resolve a single account by its full address (to invite or bind it);
-// listing every global account would reveal other tenants' customers.
+// ListUsers is the customer directory. Inside a workspace it answers
+// with that workspace's own customers, even for a platform admin doing
+// support: accounts are global, and the global list showed one tenant
+// the customers of every other. A single-tenant install has one
+// workspace by definition and keeps the platform-wide list.
 func (h *AdminHandler) ListUsers(c *gin.Context) {
 	page := listPage(c)
-	if !actingAsPlatformAdmin(c) {
-		search := strings.ToLower(strings.TrimSpace(c.Query("search")))
-		users := make([]*model.User, 0, 1)
-		if search != "" && strings.Contains(search, "@") {
-			u, err := h.Store.FindUserByEmail(c, search)
-			switch {
-			case err == nil && u.Role == model.RoleUser:
-				users = append(users, u)
-			case err == nil, errors.Is(err, sql.ErrNoRows):
-			default:
-				response.Internal(c, err)
-				return
-			}
+	if middleware.TenantScoped(c) && !middleware.IsPlatformContext(c) {
+		users, total, err := h.Store.ListTenantUsers(c, tenantID(c), c.Query("search"), page.Offset, page.Limit)
+		if err != nil {
+			response.Internal(c, err)
+			return
 		}
-		listOK(c, "users", users, len(users), page)
+		listOK(c, "users", users, total, page)
+		return
+	}
+	if !actingAsPlatformAdmin(c) {
+		listOK(c, "users", []*model.User{}, 0, page)
 		return
 	}
 	users, total, err := h.Store.ListUsers(c, c.Query("search"), page.Offset, page.Limit)
